@@ -1,0 +1,201 @@
+  .brand em{display:none}
+  .sideLabel,.filecard,.quick,.sideFoot,.sideArt{display:none!important}
+  .sidePrimary{width:auto;padding:9px 13px;font-size:12.5px;border-radius:11px;gap:6px}
+  .sidePrimary svg{width:14px;height:14px}
+  .sideRow{display:flex!important;margin:0;flex:none;gap:7px}
+  .sideGhost{width:36px;height:36px;padding:0;border-radius:10px}
+  .sideGhost .lbl{display:none}
+  .sideGhost svg{display:block;width:15px;height:15px}
+  .main{height:auto;min-height:0}
+  .topbar{padding:12px 16px 8px;gap:10px}
+  .hello{min-width:0;flex:none}
+  .hello .eyebrow{display:none}
+  .hello h1{font-size:18px;letter-spacing:.08em;white-space:nowrap}
+  .search{max-width:none}
+  .search input{padding:9px 12px 9px 34px;font-size:14px}
+  .opsbtn{padding:8px 11px;font-size:11.5px}
+  .stage{padding:2px 12px 10px}
+  .gridwrap{border-radius:16px}
+  .prefix{font-size:14px;padding:12px 14px}
+  .prefix::before{top:14px;height:18px}
+  table{font-size:12.5px}
+  td .cell{padding:10px 11px;min-height:40px}
+  th .thbtn{padding:10px 11px}
+  .rh{width:36px;min-width:36px;max-width:36px}
+  .fc{left:37px}
+  .hero{grid-template-columns:1fr;gap:34px;padding:12px 6px 26px;max-width:520px}
+  .heroText{padding-left:2px}
+  .heroText h1{font-size:34px}
+  .heroText p{font-size:12.5px;margin-top:14px}
+  .feat{margin-top:18px;gap:9px}
+  .drop{min-height:300px;padding:28px 22px 26px;border-radius:22px}
+  .flower{width:84px;height:84px;margin-bottom:10px}
+  .mask.mid{padding:0;align-items:flex-end}
+  .mask.mid .sheet{border-radius:22px 22px 0 0;max-height:88dvh;max-width:100%}
+  .toast{bottom:18px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="mark">表</div>
+      <div><strong>表格小助理</strong><em>TABLE ATELIER</em></div>
+    </div>
+
+    <div class="sideLabel">开始</div>
+    <button class="sidePrimary" onclick="document.getElementById('file').click()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m7.5 9.5 4.5 4.5 4.5-4.5"/><path d="M4 17.5v1.2A2.3 2.3 0 0 0 6.3 21h11.4A2.3 2.3 0 0 0 20 18.7v-1.2"/></svg>
+      导入表格
+    </button>
+    <div class="sideRow">
+      <button class="sideGhost" id="expBtn" disabled onclick="openExport()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V8"/><path d="m7 12.5 5-5 5 5"/><path d="M4 4h16"/></svg>
+        <span class="lbl">导出</span>
+      </button>
+      <button class="sideGhost" id="undoBtn" disabled onclick="undo()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7 4.5 11.5 9 16"/><path d="M4.5 11.5h9.2a5.3 5.3 0 0 1 0 10.6H9.3"/></svg>
+        <span class="lbl">撤销</span>
+      </button>
+    </div>
+
+    <div class="filecard">
+      <div class="k">当前表格</div>
+      <div class="name" id="fname">还没有打开文件</div>
+      <div class="meta" id="fmeta">导入后这里会显示行列信息</div>
+      <div class="state"><i></i><span id="fstate">等待导入</span></div>
+    </div>
+
+    <div class="quick">
+      <div class="k">常用整理</div>
+      <button class="qbtn" onclick="doDedupe()"><span class="g">≣</span>去掉重复的行</button>
+      <button class="qbtn" onclick="doDropEmpty()"><span class="g">⌫</span>删掉空行</button>
+      <button class="qbtn" onclick="doSummary()"><span class="g">Σ</span>底部加一行合计</button>
+    </div>
+
+    <div class="sideArt">
+      <span class="artLine"></span>
+      <p>把繁琐，<br>整理成喜欢的样子。</p>
+    </div>
+
+    <div class="sideFoot"><b>只在本机处理</b>文件不会上传到任何服务器，关掉页面即清空。</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="hello">
+        <p class="eyebrow">TABLE WORKSPACE</p>
+        <h1>数据工作台</h1>
+      </div>
+      <div class="search"><span class="ico">⌕</span>
+        <input id="q" placeholder="搜单元格里的内容…" oninput="setSearch(this.value)"></div>
+      <button class="opsbtn" onclick="openOps()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="8" cy="17" r="1.6"/></svg>
+        整理
+      </button>
+    </header>
+
+    <section class="stage">
+      <div id="workspace">
+        <div class="tabsrow">
+          <div class="sheets" id="sheetbar"></div>
+          <div class="chips" id="chips"></div>
+        </div>
+        <div class="gridwrap">
+          <div class="prefix" id="prefix" style="display:none"></div>
+          <div class="scroll" id="scroll"><table id="grid"></table></div>
+        </div>
+        <div class="status"><span id="stat"></span><span id="dirty"></span></div>
+      </div>
+
+      <div id="empty" class="empty">
+        <div class="hero">
+          <div class="heroText">
+            <p class="eyebrow">EXCEL · MADE GENTLE</p>
+            <h1>把表格，<br>也变得<span>好看</span>。</h1>
+            <p>不用装软件，也不用记公式。把 Excel 拖进来，改完再导出去——剩下的排版和体面，交给这里。</p>
+            <div class="feat">
+              <div><i>1</i>支持 .xlsx / .xls / .csv，多个工作表自动分页</div>
+              <div><i>2</i>点一下就能改单元格，行、列、筛选随手整理</div>
+              <div><i>3</i>导出保留列宽与标题，文件始终留在自己手里</div>
+            </div>
+          </div>
+
+          <div class="drop" id="drop">
+            <span class="corner c1"></span><span class="corner c2"></span>
+            <svg class="flower" viewBox="0 0 120 120" fill="none" stroke="#B77C88" stroke-width="1.15" stroke-linecap="round">
+              <circle cx="60" cy="52" r="9" stroke="#C0A05F"/>
+              <path d="M60 43c-4-8-1-15 5-17 3 6 2 12-5 17"/>
+              <path d="M67 46c8-5 15-3 18 3-6 4-12 3-18-3"/>
+              <path d="M69 55c8 4 10 12 5 17-5-3-8-9-5-17"/>
+              <path d="M60 61c-2 9-9 13-15 10 1-6 6-10 15-10"/>
+              <path d="M52 55c-9-2-14-9-11-15 6 1 11 6 11 15"/>
+              <path d="M50 46c-6-7-6-15 0-18 5 5 5 13 0 18" opacity=".65"/>
+              <path d="M60 61c0 12-4 22-12 29" stroke="#94A18F"/>
+              <path d="M56 76c-9-1-15 4-17 10 8 2 14-2 17-10" stroke="#94A18F"/>
+              <path d="M59 87c7 1 12 6 12 12-7 0-12-4-12-12" stroke="#94A18F"/>
+              <circle cx="18" cy="34" r="2" stroke="#C0A05F" opacity=".7"/>
+              <circle cx="101" cy="72" r="1.6" stroke="#C0A05F" opacity=".7"/>
+              <path d="M98 28c3 0 5 2 5 5" stroke="#C0A05F" opacity=".6"/>
+            </svg>
+            <h2>把 Excel 放进来</h2>
+            <p>拖到这个窗口，或者从电脑里选一个文件<br>不超过 20MB，打开后可以直接修改</p>
+            <div class="row">
+              <button class="btn dark" onclick="document.getElementById('file').click()">选择文件</button>
+              <button class="btn" onclick="loadDemo()">先看看示例</button>
+            </div>
+            <div class="hint">所有处理都在本机完成 · 不会上传</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<input type="file" id="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="openFile(this.files[0]);this.value=''">
+<div id="modal"></div>
+<div id="toast"></div>
+
+<!-- SheetJS 0.18.5：CDN 三路回退，确保国内网络可用 -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>window.XLSX || document.write('<script src="https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>');</script>
+<script>window.XLSX || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/script>');</script>
+<script>
+/* ============================================================
+   表格小助理 · 网页版
+   导入 xlsx/xls/csv → 表格里直接改 → 导出 xlsx/csv
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const MAXROWS = 300;
+
+const S = {
+  sheets: [], idx: 0, name: '未命名', dirty: false, undo: [],
+  search: '', filter: null, limit: MAXROWS, selRow: -1, mergesDirty: false
+};
+
+function cur() { return S.sheets[S.idx]; }
+function toast(msg) {
+  const t = $('toast');
+  t.innerHTML = `<div class="toast">${esc(msg)}</div>`;
+  clearTimeout(window.__tt);
+  window.__tt = setTimeout(() => t.innerHTML = '', 1900);
+}
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ---------- 导入 ---------- */
+async function openFile(file) {
+  if (!file) return;
+  if (file.size > 20 * 1024 * 1024) { toast('文件超过 20MB，建议先在电脑上精简'); return; }
+  try {
+    const buf = await file.arrayBuffer();
+    const isCsv = /\.csv$/i.test(file.name);
+    let wb;
+    if (isCsv) {
+      let text;
+      try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+      catch (e) { text = new TextDecoder('gbk').decode(buf); }
+      wb = XLSX.read(text, { type: 'string', cellDates: true });
+    } else {
