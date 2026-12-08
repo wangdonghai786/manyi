@@ -1,0 +1,231 @@
+      wb = XLSX.read(buf, { type: 'array', cellDates: true, cellStyles: true });
+    }
+    S.sheets = wb.SheetNames.map(name => {
+      const ws = wb.Sheets[name];
+      let rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '', blankrows: true });
+      rows = rows.map(r => (r || []).map(v => v instanceof Date ? fmtDate(v) : (v == null ? '' : v)));
+      if (isCsv) rows = rows.map(r => r.map(v => typeof v === 'string' ? toCell(v) : v));
+      const widths = ((ws['!cols']) || []).map(c => (c && (c.wch || c.width)) || 0);
+      const merges = ((ws['!merges']) || []).map(m => ({ s: { r: m.s.r, c: m.s.c }, e: { r: m.e.r, c: m.e.c } }));
+      return { name, rows, widths, merges, prefix: [], mergesDirty: false };
+    });
+    if (!S.sheets.length) throw new Error('这个文件里没有工作表');
+    S.sheets.forEach(trimSheet);
+    S.sheets.forEach(detectHeader);
+    S.name = file.name.replace(/\.(xlsx|xls|csv)$/i, '') || '表格';
+    S.idx = 0; S.search = ''; S.filter = null; S.limit = MAXROWS; S.selRow = -1;
+    S.dirty = false; S.undo = []; S.mergesDirty = false;
+    $('q').value = '';
+    showWorkspace();
+    toast(`已导入 ${S.sheets.length} 个工作表 · ${cur().rows.length} 行`);
+  } catch (e) {
+    console.error(e);
+    toast('打不开这个文件：' + (e.message || '格式可能不支持'));
+  }
+}
+
+function detectHeader(sh) {
+  const rows = sh.rows;
+  if (rows.length < 2) return;
+  let best = -1, bestScore = -1e9;
+  for (let r = 0; r < Math.min(10, rows.length); r++) {
+    const ne = rows[r].filter(v => v !== '' && v != null).length;
+    if (ne < 2) continue;
+    const txt = rows[r].filter(v => typeof v === 'string' && v.trim() !== '').length;
+    const score = ne * 2 + (txt / Math.max(1, ne)) * 4 - r * 0.6;
+    if (score > bestScore) { bestScore = score; best = r; }
+  }
+  if (best > 0) {
+    sh.prefix = rows.slice(0, best);
+    sh.rows = rows.slice(best);
+  }
+}
+
+function fmtDate(d) {
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+function trimSheet(sh) {
+  let rows = sh.rows;
+  while (rows.length && rows[rows.length - 1].every(v => v === '' || v == null)) rows.pop();
+  let maxc = 0;
+  rows.forEach(r => { for (let c = 0; c < r.length; c++) if (r[c] !== '' && r[c] != null) maxc = Math.max(maxc, c + 1); });
+  rows.forEach(r => { while (r.length > maxc) r.pop(); while (r.length < maxc) r.push(''); });
+  if (!rows.length) rows.push(['']);
+  sh.rows = rows;
+}
+
+function showWorkspace() {
+  $('empty').style.display = 'none';
+  const w = $('workspace');
+  w.style.display = 'flex';
+  document.body.classList.add('loaded');
+  const e = $('expBtn'); if (e) e.disabled = false;
+  render();
+}
+function showEmpty() {
+  $('workspace').style.display = 'none';
+  $('empty').style.display = 'flex';
+  document.body.classList.remove('loaded');
+  const e = $('expBtn'); if (e) e.disabled = true;
+}
+
+/* ---------- 渲染 ---------- */
+function setSearch(v) { S.search = v.trim(); S.limit = MAXROWS; render(); }
+function sheetCols(sh) {
+  let n = 1;
+  sh.rows.concat(sh.prefix || []).forEach(r => { n = Math.max(n, r.length); });
+  return n;
+}
+
+function viewRows(sh) {
+  const body = [];
+  const q = S.search.toLowerCase();
+  for (let r = 1; r < sh.rows.length; r++) {
+    const row = sh.rows[r];
+    if (S.filter) {
+      if (String(row[S.filter.c] ?? '') !== S.filter.v) continue;
+    }
+    if (q) {
+      const hit = row.some(v => String(v ?? '').toLowerCase().includes(q));
+      if (!hit) continue;
+    }
+    body.push(r);
+  }
+  return body;
+}
+
+function render() {
+  if (!S.sheets.length) { showEmpty(); return; }
+  const sh = cur();
+  const cols = sheetCols(sh);
+  const body = viewRows(sh);
+  const head = sh.rows[0] || [];
+  const q = S.search;
+  const showBody = body.slice(0, S.limit);
+
+  $('sheetbar').innerHTML = S.sheets.length > 1
+    ? S.sheets.map((s, i) => `<button class="stab ${i === S.idx ? 'on' : ''}" onclick="switchSheet(${i})">${esc(s.name)}</button>`).join('')
+    : '';
+
+  let chips = '';
+  if (S.filter) chips += `<span class="tag">筛选 <b>${esc(head[S.filter.c] || '列' + (S.filter.c + 1))} = ${esc(S.filter.v)}</b><button onclick="clearFilter()">×</button></span>`;
+  if (S.search) chips += `<span class="tag">搜索 <b>${esc(S.search)}</b><button onclick="clearSearch()">×</button></span>`;
+  $('chips').innerHTML = chips;
+
+  const pre = $('prefix');
+  if (sh.prefix && sh.prefix.length && sh.prefix.some(r => r.some(v => v !== ''))) {
+    pre.innerHTML = sh.prefix.map(r => r.filter(v => v !== '' && v != null).map(v => esc(v)).join('　'))
+      .filter(s => s.trim()).join('<br>');
+    pre.style.display = 'block';
+  } else { pre.style.display = 'none'; pre.innerHTML = ''; }
+
+  let html = '<thead><tr><th class="rh">#</th>';
+  for (let c = 0; c < cols; c++) {
+    html += `<th class="${c === 0 ? 'fc' : ''}" style="${colWidth(sh, c)}"><button class="thbtn" onclick="colMenu(${c})">${esc(head[c] ?? '') || '<span style="color:#B6A0A4">列 ' + (c + 1) + '</span>'}
+      <span class="coltag">${colName(c)}</span></button></th>`;
+  }
+  html += '</tr></thead><tbody>';
+  showBody.forEach((r, n) => {
+    const row = sh.rows[r];
+    const sel = S.selRow === r ? ' sel' : '';
+    html += `<tr class="${sel}"><td class="rh${sel ? ' sel' : ''}"><button onclick="selectRow(${r})">${rowNo(sh, r)}</button></td>`;
+    for (let c = 0; c < cols; c++) {
+      const v = row[c] == null ? '' : row[c];
+      const num = typeof v === 'number' ? ' num' : '';
+      html += `<td class="${num}${c === 0 ? ' fc' : ''}"><span class="cell" onclick="editCell(${r},${c})">${cellHTML(v, q)}</span></td>`;
+    }
+    html += '</tr>';
+  });
+  html += '</tbody>';
+  $('grid').innerHTML = html;
+
+  if (body.length > showBody.length) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td colspan="${cols + 1}" class="more-row"><button onclick="S.limit+=300;render()">还有 ${body.length - showBody.length} 行 · 显示更多</button></td>`;
+    $('grid').appendChild(tr);
+  }
+
+  $('stat').textContent = `${S.name} · ${sh.rows.length} 行 × ${cols} 列${body.length !== sh.rows.length - 1 ? ` · 显示 ${body.length} 行` : ''}`;
+  $('dirty').textContent = S.dirty ? '有改动，记得导出' : '未改动';
+  $('dirty').className = S.dirty ? 'dirty' : '';
+  $('undoBtn').disabled = !S.undo.length;
+
+  const fn = $('fname'); if (fn) fn.textContent = S.name;
+  const fm = $('fmeta'); if (fm) fm.textContent = `${S.sheets.length} 个工作表 · ${sh.rows.length} 行 × ${cols} 列`;
+  const fs = $('fstate'); if (fs) fs.textContent = S.dirty ? '有改动，待导出' : '与导入时一致';
+}
+
+function colWidth(sh, c) {
+  const w = sh.widths[c] || 0;
+  if (!w) return '';
+  return `min-width:${Math.max(72, Math.min(260, Math.round(w * 9)))}px`;
+}
+function colName(c) {
+  let s = '';
+  c = c + 1;
+  while (c > 0) { const m = (c - 1) % 26; s = String.fromCharCode(65 + m) + s; c = Math.floor((c - 1) / 26); }
+  return s;
+}
+function rowNo(sh, r) { return ((sh.prefix && sh.prefix.length) || 0) + r + 1; }
+function cellHTML(v, q) {
+  if (v === '' || v == null) return '';
+  let s = esc(String(v));
+  if (q) {
+    const re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig');
+    s = s.replace(re, '<span class="hl">$1</span>');
+  }
+  return s;
+}
+
+/* ---------- 选择 / 切换 ---------- */
+function switchSheet(i) { S.idx = i; S.filter = null; S.selRow = -1; S.limit = MAXROWS; render(); }
+function selectRow(r) { S.selRow = S.selRow === r ? -1 : r; render(); rowMenu(r); }
+function clearFilter() { S.filter = null; render(); }
+function clearSearch() { S.search = ''; $('q').value = ''; render(); }
+
+/* ---------- 撤销 ---------- */
+function snap() {
+  const sh = cur();
+  S.undo.push(JSON.stringify({ rows: sh.rows, merges: sh.merges, widths: sh.widths, mergesDirty: sh.mergesDirty }));
+  if (S.undo.length > 10) S.undo.shift();
+}
+function undo() {
+  if (!S.undo.length) return;
+  const st = JSON.parse(S.undo.pop());
+  const sh = cur();
+  sh.rows = st.rows; sh.merges = st.merges; sh.widths = st.widths;
+  sh.mergesDirty = st.mergesDirty;
+  S.dirty = true; S.selRow = -1;
+  render(); toast('已撤销一步');
+}
+
+/* ---------- 编辑单元格 ---------- */
+function editCell(r, c) {
+  const sh = cur();
+  const v = sh.rows[r][c] == null ? '' : sh.rows[r][c];
+  modal(`编辑 ${colName(c)}${rowNo(sh, r)}`, `
+    <div class="sub">${esc(sh.rows[0][c] ?? '') ? '列：' + esc(sh.rows[0][c]) : '空列'} · 直接改内容，留空就是清空</div>
+    <div class="field"><label>内容</label><input id="cellv" value="${String(v).replace(/"/g,'&quot;')}" autofocus></div>
+    <button class="primary" id="cellok">保存</button>`, () => {
+    snap();
+    const nv = $('cellv').value;
+    sh.rows[r][c] = toCell(nv);
+    S.dirty = true; S.selRow = -1;
+    closeModal(); render(); toast('已保存');
+  });
+  setTimeout(() => { const i = $('cellv'); if (i) { i.focus(); i.select(); } }, 60);
+}
+function toCell(s) {
+  const t = String(s).trim();
+  if (!t) return '';
+  if (/^-?(0|[1-9]\d*)(\.\d+)?$/.test(t) && !/^0\d/.test(t) && !/^-?\d{12,}$/.test(t)) return Number(t);
+  return t;
+}
+
+/* ---------- 行 / 列操作 ---------- */
+function rowMenu(r) {
+  modal(`第 ${rowNo(cur(), r)} 行`, `
+    <div class="list">
+      <button class="item" onclick="insertRow(${r});closeModal()"><span class="ic">＋</span>在上面插一行</button>
+      <button class="item" onclick="insertRow(${r + 1});closeModal()"><span class="ic">＋</span>在下面插一行</button>
