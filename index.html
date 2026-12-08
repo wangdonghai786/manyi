@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>满亿 · 门店管理</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="满亿">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F6F6F4">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/appicon-180.png">
+<link rel="apple-touch-icon" sizes="512x512" href="assets/appicon-512.png">
+<link rel="icon" type="image/png" sizes="180x180" href="assets/appicon-180.png">
+<link rel="apple-touch-startup-image" href="assets/appicon-512.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+  /* 主题一：黑白（宣纸 + 墨） */
+  --pagebg:#E9E9E7;
+  --bg:#F6F6F4; --card:#FFFFFF; --line:#E7E7E4; --text:#1B1B19; --sub:#7E7E79;
+  --ink:#1C1B19; --ink2:#2D2C29; --gold:#1C1B19; --gold-d:#171614; --gold-l:#D3D2CC;
+  --soft:#F0F0ED; --chip:#EBEBE7; --stroke:#D8D8D4; --ok:#4A4A46; --warn:#63635E; --danger:#191918;
+  --on-ink-sub:#AFAEA9;
+  --hero1:#262521; --hero2:#1C1B18; --hero3:#141311;
+}
+body[data-theme="jade"]{
+  /* 主题二：雾青（青瓷 + 松烟） */
+  --pagebg:#E4E9E2;
+  --bg:#F4F7F2; --card:#FFFFFF; --line:#E4EAE3; --text:#1D2E28; --sub:#74837B;
+  --ink:#24443A; --ink2:#2E5045; --gold:#2B5648; --gold-d:#1E4237; --gold-l:#C8D9D1;
+  --soft:#EDF2EC; --chip:#E7EEE8; --stroke:#CBD7CE; --ok:#4C6457; --warn:#6E7B6F; --danger:#1C3B31;
+  --on-ink-sub:#B9D0C6;
+  --hero1:#2E5346; --hero2:#25453A; --hero3:#1B3830;
+}
+body[data-theme="navy"]{
+  /* 主题三：藏蓝（月白 + 靛） */
+  --pagebg:#E5E8ED;
+  --bg:#F4F6F8; --card:#FFFFFF; --line:#E4E8EE; --text:#1E2637; --sub:#77808F;
+  --ink:#22304A; --ink2:#2C3C59; --gold:#2A3B5A; --gold-d:#1F2D47; --gold-l:#CBD4E2;
+  --soft:#EEF1F5; --chip:#E7EBF2; --stroke:#D0D7E2; --ok:#475870; --warn:#6D7687; --danger:#1B2741;
+  --on-ink-sub:#BBC4D4;
+  --hero1:#2C3C59; --hero2:#22314A; --hero3:#18243A;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--pagebg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+body{overscroll-behavior:none;overflow-x:hidden}
+.app{width:100%;max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;background:var(--bg);
+  position:relative;box-shadow:0 0 40px rgba(0,0,0,.10)}
+.screen{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:10px}
+.screen.has-dock{padding-bottom:78px}
+.screen::-webkit-scrollbar{display:none}
+h1,h2,h3{margin:0;font-family:"Songti SC","Noto Serif SC",Georgia,serif;letter-spacing:.05em}
+.hd{display:flex;align-items:flex-start;gap:10px;padding:14px 18px 0}
+.hd .tt{flex:1;min-width:0}
+.hd h1{font-size:24px;color:var(--text)}
+.hd p{margin:3px 0 0;font-size:12px;color:var(--sub)}
+
+/* 首页品牌区 */
+.brand{padding-top:6px}
+.bname h1{font-size:31px;line-height:1;letter-spacing:.18em;color:var(--text);margin:0}
+.bname .en{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;color:var(--sub)}
+.bname .en .lat{font-size:9.5px;letter-spacing:.26em;text-transform:uppercase}
+.bname .en .sep{width:12px;height:1px;background:var(--stroke);flex:none}
+.bname .en .cn{font-size:11px;letter-spacing:.16em}
+.status{display:flex;align-items:center;gap:6px;border:1px solid var(--stroke);border-radius:20px;
+  padding:5px 10px;font-size:11px;color:var(--sub);margin-top:6px;white-space:nowrap}
+.status i{width:5px;height:5px;border-radius:50%;background:var(--ink)}
+
+/* 主题选择 */
+.themes{display:flex;gap:8px}
+.tbtn{flex:1;border:1px solid var(--stroke);background:var(--card);border-radius:12px;padding:10px 6px 9px;
+  display:flex;flex-direction:column;align-items:center;gap:8px;font-family:inherit;font-size:12px;color:var(--sub)}
+.tbtn.on{border-color:var(--ink);color:var(--text);font-weight:700}
+.tbtn .dot{width:26px;height:26px;border-radius:50%;border:1px solid rgba(0,0,0,.10);
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.35)}
+.ghost{border:1px solid var(--stroke);background:transparent;color:var(--gold-d);font-size:14px;
+  padding:8px 14px;border-radius:12px;white-space:nowrap}
+.btn{border:0;border-radius:12px;background:var(--soft);color:var(--ink);font-weight:700;font-size:15px;padding:13px 16px;width:100%}
+.gold{background:var(--gold);color:#FFFFFF}
+.danger{border:1px solid var(--stroke);color:var(--danger);background:transparent;border-radius:12px;
+  padding:12px;font-size:14px;width:100%}
+.pad{padding:0 16px}
+.pad2{padding:0 18px}
+
+input.txt{width:100%;border:0;border-radius:10px;background:var(--soft);color:var(--text);
+  font-size:16px;padding:11px 12px;outline:none;font-family:inherit}
+input.txt::placeholder{color:#A8A8A8}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 18px 0;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{border:0;background:var(--chip);color:var(--sub);font-size:13px;padding:8px 12px;border-radius:14px;
+  white-space:nowrap;font-family:inherit}
+.chip.on{background:var(--gold);color:#FFFFFF;font-weight:700}
+
+.card{background:var(--card);border-radius:16px;padding:14px 16px}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbl{font-size:12px;color:var(--sub)}
+.kv{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.kv .k{font-size:13px;color:var(--sub)}
+.kv .v{font-size:14px;font-weight:700}
+.divider{height:1px;background:var(--line);margin:10px 0}
+.sp{height:10px}
+
+/* 首页主卡 */
+.hero{margin:12px 16px 0;border-radius:18px;padding:18px 20px;color:#F5F3EE;
+  background:linear-gradient(150deg,var(--hero1) 0%,var(--hero2) 58%,var(--hero3) 100%);
+  border:1px solid rgba(255,255,255,.10)}
+.hero .top{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--on-ink-sub)}
+.hero .amt{display:flex;align-items:baseline;gap:4px;margin:8px 0 4px}
+.hero .amt i{font-style:normal;font-size:18px;font-weight:700;color:var(--gold-l)}
+.hero .amt b{font-family:"Songti SC","Noto Serif SC",Georgia,serif;font-size:34px;letter-spacing:.02em}
+.hero .cap{font-size:12px;color:var(--on-ink-sub);margin:0}
+.hero .line{height:1px;background:rgba(255,255,255,.22);margin:14px 0 12px}
+.hero .mrow{display:flex;gap:8px}
+.hero .mrow>div{flex:1}
+.hero .mrow em{display:block;font-style:normal;font-size:11px;color:var(--on-ink-sub);margin-bottom:3px}
+.hero .mrow b{font-size:15px}
+.hero .mrow b.g{color:var(--gold-l)}
+
+.notice{margin:10px 16px 0;background:var(--chip);border-radius:10px;padding:9px 12px;
+  display:flex;align-items:center;justify-content:space-between;font-size:12px}
+.notice .n1{color:var(--gold-d);font-weight:700}
+.notice .n2{color:var(--sub);font-size:11px}
+
+.metrics{display:flex;gap:10px;padding:0 16px}
+.metrics .card{flex:1;padding:12px 14px}
+.metrics .lbl{margin-bottom:3px}
+.metrics b{font-size:17px;display:block}
+
+.sec{display:flex;align-items:center;justify-content:space-between;padding:20px 18px 8px}
+.sec h2{font-size:16px;color:var(--text)}
+.sec .more{font-size:12px;color:var(--gold-d);background:none;border:0;padding:4px}
+
+.list{padding:0 16px;display:flex;flex-direction:column;gap:8px}
+.lrow{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:12px;
+  padding:12px 14px;border:0;width:100%;text-align:left;font-family:inherit}
+.lrow .lt{flex:1;min-width:0}
+.lrow .t{font-size:15px;font-weight:700;color:var(--text)}
+.lrow .s{font-size:12px;color:var(--sub);margin-top:2px}
+.lrow .r{font-size:15px;font-weight:700;white-space:nowrap}
+.empty{background:var(--card);border-radius:16px;padding:14px 16px;font-size:13px;color:var(--sub);margin:0 16px}
+
+.codetag{font-size:11px;color:var(--sub);letter-spacing:.08em;margin:6px 0 -2px}
+
+/* 商品行 */
+.grow2{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:12px;padding:12px 14px;
+  border:0;width:100%;text-align:left;font-family:inherit}
+.grow2 .lt{flex:1;min-width:0}
+.grow2 .t{font-size:15px;font-weight:700}
+.grow2 .s{font-size:12px;color:var(--sub);margin-top:3px}
+.grow2 .r{width:100px;text-align:right}
+.grow2 .p{font-size:15px;font-weight:700;color:var(--ink)}
+.grow2 .st{font-size:11px;color:var(--sub);margin-top:3px}
+.grow2 .st.w{color:var(--warn);font-weight:700}
+
+/* 挑货 */
+.pickrow{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:12px;padding:11px 12px 11px 14px}
+.pickrow .lt{flex:1;min-width:0}
+.pickrow .t{font-size:15px;font-weight:700}
+.pickrow .s{font-size:12px;color:var(--sub);margin-top:2px}
+.pickrow .mid{width:96px;text-align:right}
+.pickrow .p{font-size:15px;font-weight:700}
+.pickrow .st{font-size:11px;color:var(--sub);margin-top:2px}
+.pickrow .st.d{color:var(--danger);font-weight:700}
+.add{width:38px;height:36px;border:0;border-radius:8px;background:var(--gold);color:#FFFFFF;
+  font-size:20px;font-weight:700;line-height:1}
+
+/* 清单 */
+.cartcard{background:var(--card);border-radius:12px;padding:9px 12px 8px}
+.cartcard .t1{display:flex;align-items:center;gap:8px}
+.cartcard .nm{flex:1;font-size:14px;font-weight:700;min-width:0}
+.cartcard .sum{font-size:15px;font-weight:700}
+.cartcard .t2{display:flex;align-items:center;gap:4px;margin-top:4px}
+.cartcard .spec{flex:1;font-size:11px;color:var(--sub);min-width:0}
+.qbtn{width:28px;height:28px;border:0;border-radius:8px;background:var(--soft);color:var(--ink);
+  font-size:17px;font-weight:700;line-height:1}
+.del{width:24px;height:28px;border:0;background:none;color:#A8A8A8;font-size:15px}
+.qn{width:30px;text-align:center;font-size:14px;font-weight:700}
+
+.bar{background:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px;
+  box-shadow:0 -6px 14px rgba(0,0,0,.07)}
+.bar.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:var(--tab-h,58px);width:100%;max-width:480px;z-index:20}
+.bar .info{flex:1}
+.bar .info .lbl{font-size:12px}
+.bar .info b{font-size:20px;display:block;margin-top:2px}
+.bar .go{width:130px;height:44px;border:0;border-radius:12px;background:var(--gold);color:#FFFFFF;font-weight:700;font-size:15px}
+
+/* 单据 */
+.sumcard{margin:12px 16px 0;background:#fff;border-radius:16px;padding:14px 16px;display:flex;align-items:center}
+.dayhd{display:flex;align-items:center;justify-content:space-between;padding:8px 2px 6px}
+.dayhd .d{font-size:13px;font-weight:700}
+.dayhd .n{font-size:12px;color:var(--sub)}
+
+/* 底部 tab */
+.tabbar{display:flex;background:#fff;border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+.tabbar button{flex:1;border:0;background:none;padding:9px 0 8px;font-family:inherit;
+  font-size:13px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:4px}
+.tabbar button.on{color:var(--gold-d);font-weight:700}
+.tabbar .dot{width:18px;height:3px;border-radius:2px;background:transparent}
+.tabbar button.on .dot{background:var(--gold)}
+
+/* 弹层 */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.42);display:flex;align-items:flex-end;
+  justify-content:center;z-index:40;animation:fade .18s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet{width:100%;max-width:480px;background:#fff;border-radius:18px 18px 0 0;padding:16px 18px calc(14px + env(safe-area-inset-bottom));
+  max-height:88vh;display:flex;flex-direction:column;animation:up .22s cubic-bezier(.2,.8,.3,1)}
+@keyframes up{from{transform:translateY(6%)}to{transform:translateY(0)}}
+.sheet .sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sheet h3{font-size:17px;font-family:inherit;letter-spacing:0}
+.sheet .x{border:0;background:none;font-size:20px;color:var(--sub);padding:2px 6px;line-height:1}
+.sheet .content{overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.sheet .bar2{display:flex;gap:10px;margin-top:12px}
+.sheet .bar2 .ghost{flex:1}
+.sheet .bar2 .ok{flex:1.4;border:0;border-radius:12px;background:var(--ink);color:#FFFFFF;font-weight:700;font-size:15px;padding:13px}
+.fld{margin-bottom:12px}
+.fld .lbl{font-size:12px;color:var(--sub);margin-bottom:5px;display:block}
+.two{display:flex;gap:10px}
+.two>div{flex:1}
+
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:rgba(17,17,17,.92);color:#F5F5F5;
+  font-size:13px;padding:9px 16px;border-radius:10px;z-index:60;animation:fade .18s ease}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="screen" id="screen"></div>
+  <div class="tabbar" id="tabbar"></div>
+</div>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+
+<script>
+/* ============================================================
+   满亿 · 网页单机版
+   数据全部存在浏览器 localStorage，不联网、不分账号
+   ============================================================ */
+
+const KEY = 'manyi_web_v1';
+const SNAP_KEY = 'manyi_web_snap';
+const DATA_VER = 2;
+const APP_VER = '1.6';
+
+/* 日期随渲染刷新：跨零点、跨月不跑偏 */
+let TODAY = '', THIS_MONTH = '', LAST_MONTH = '';
+function refreshDates() {
+  const d = new Date(); const p = n => (n < 10 ? '0' + n : '' + n);
+  TODAY = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  THIS_MONTH = TODAY.slice(0, 7);
+  const m = new Date(d.getFullYear(), d.getMonth() - 1, 1);
+  LAST_MONTH = m.getFullYear() + '-' + p(m.getMonth() + 1);
+}
+refreshDates();
+
+const DEFAULT_CATS = ['上衣','裤装','裙装','外套','内衣','配饰','鞋','其他'];
+
+let S = load();
+let ui = { tab: 'home', q: '', cat: '全部', cartMode: false, range: '今天' };
+let cart = [];
+let flash = null;
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const o = JSON.parse(raw);
+      if (o && Array.isArray(o.goods)) return normalize(o);
+    }
+  } catch (e) {}
+  return { version: DATA_VER, goods: [], sales: [], items: [], cats: DEFAULT_CATS.slice(), low: 2, lastBackup: null };
+}
+
+/* 兜底字段，旧备份/手工改坏的 JSON 也能读 */
+function normalize(o) {
+  if (!Array.isArray(o.goods)) o.goods = [];
+  if (!Array.isArray(o.sales)) o.sales = [];
+  if (!Array.isArray(o.items)) o.items = [];
+  if (!Array.isArray(o.cats) || !o.cats.length) o.cats = DEFAULT_CATS.slice();
+  if (typeof o.low !== 'number' || !isFinite(o.low) || o.low < 0) o.low = 2;
+  o.goods.forEach((g, i) => {
+    g.id = Number.isFinite(+g.id) ? +g.id : i + 1;
+    g.stock = Number.isFinite(+g.stock) ? Math.max(0, Math.floor(+g.stock)) : 0;
+    g.price = Number.isFinite(+g.price) ? Math.max(0, money(+g.price)) : 0;
+    g.cost = Number.isFinite(+g.cost) ? Math.max(0, money(+g.cost)) : 0;
+  });
+  o.sales.forEach((s, i) => {
+    s.id = Number.isFinite(+s.id) ? +s.id : i + 1;
+    if (typeof s.day !== 'string' || s.day.length < 10) s.day = TODAY;
+    s.total = Number.isFinite(+s.total) ? money(+s.total) : 0;
+    s.disc = Number.isFinite(+s.disc) && +s.disc > 0 && +s.disc <= 10 ? +s.disc : 10;
+    s.cut = Number.isFinite(+s.cut) && +s.cut > 0 ? money(+s.cut) : 0;
+    s.due = Number.isFinite(+s.due) && +s.due >= 0 ? money(+s.due) : money(s.total * s.disc / 10 - s.cut);
+    s.discAmt = Number.isFinite(+s.discAmt) && +s.discAmt > 0 ? money(+s.discAmt) : money(s.total - s.total * s.disc / 10);
+    s.paid = Number.isFinite(+s.paid) ? money(+s.paid) : s.due;
+    s.cost = Number.isFinite(+s.cost) ? money(+s.cost) : 0;
+  });
+  o.items.forEach((it, i) => {
+    it.id = Number.isFinite(+it.id) ? +it.id : i + 1;
+    it.sid = Number.isFinite(+it.sid) ? +it.sid : 0;
+    it.qty = Number.isFinite(+it.qty) && +it.qty > 0 ? Math.floor(+it.qty) : 1;
+  });
+  o.version = DATA_VER;
+  return o;
+}
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(S));
+    return true;
+  } catch (e) {
+    toast('存储空间满了，先到「报表 → 数据」导出备份');
+    return false;
+  }
+}
+
+/* 自动快照：每次改动前留一份最近状态，误操作可回退
+   注意 localStorage 只有 5MB 左右，快照总量做上限，别把主数据挤掉 */
+function snapshot(tag) {
+  try {
+    const cur = JSON.stringify(S);
+    if (cur.length > 1200000) return;          // 数据太大，跳过这次快照，保主数据
+    const snaps = JSON.parse(localStorage.getItem(SNAP_KEY) || '[]');
+    snaps.push({ at: Date.now(), tag: tag || '', json: cur });
+    while (snaps.length > 6) snaps.shift();
+    let total = snaps.reduce((a, s) => a + (s.json || '').length, 0);
+    while (snaps.length > 1 && total > 2400000) {
+      total -= (snaps[0].json || '').length;
+      snaps.shift();
+    }
+    localStorage.setItem(SNAP_KEY, JSON.stringify(snaps));
+  } catch (e) {
+    try { localStorage.removeItem(SNAP_KEY); } catch (e2) {}
+  }
+}
+function readSnaps() {
+  try { return JSON.parse(localStorage.getItem(SNAP_KEY) || '[]'); } catch (e) { return []; }
+}
+
+/* ---------------- 格式化 ---------------- */
+function yuan(v) {
+  const n = Number(v) || 0;
+  return n.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function pct(x) { return Math.round((Number(x) || 0) * 100) + '%'; }
+function dayCn(day) {
+  if (!day || day.length < 10) return day || '';
+  return parseInt(day.slice(5, 7), 10) + '月' + parseInt(day.slice(8, 10), 10) + '日';
+}
+function monthCn(ym) {
+  if (!ym || ym.length < 7) return '';
+  return ym.slice(0, 4) + '年' + parseInt(ym.slice(5, 7), 10) + '月';
+}
+function hm(ts) {
+  const d = new Date(ts); const p = n => (n < 10 ? '0' + n : '' + n);
+  return p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function weekCn(day) {
+  const d = new Date(day + 'T00:00:00');
+  const w = ['周日','周一','周二','周三','周四','周五','周六'];
+  return dayCn(day) + ' ' + (w[d.getDay()] || '');
+}
+function spec(g) {
+  const c = (g.color || '').trim(), s = (g.size || '').trim();
+  if (!c && !s) return '单款';
+  if (!s) return c;
+  if (!c) return s;
+  return c + ' / ' + s;
+}
+function num(v) { const n = parseFloat(v); return isFinite(n) ? n : 0; }
+/* 金额一律两位小数，避免 0.1+0.2 这种浮点尾巴 */
+function money(v) { return Math.round((Number(v) || 0) * 100) / 100; }
+function discText(d) {
+  const n = Number(d) || 10;
+  if (Math.abs(n - Math.round(n)) < 1e-9) return Math.round(n) + '折';
+  const x = Math.round(n * 10 * 100) / 100;
+  return (Math.abs(x - Math.round(x)) < 1e-9 ? Math.round(x) : x) + '折';
+}
+function nextId(arr) { return arr.reduce((m, x) => Math.max(m, x.id || 0), 0) + 1; }
+
+/* ---------------- 统计 ---------------- */
+function period(prefix) {
+  let sales = 0, cost = 0, orders = 0, pieces = 0;
+  S.sales.forEach(s => {
+    if (s.day.startsWith(prefix)) {
+      sales += s.paid; cost += s.cost; orders++;
+      S.items.forEach(it => { if (it.sid === s.id) pieces += it.qty; });
+    }
+  });
+  return { sales, cost, orders, pieces };
+}
+function stockPieces() { return S.goods.reduce((a, g) => a + g.stock, 0); }
+function stockCost() { return S.goods.reduce((a, g) => a + g.stock * g.cost, 0); }
+function lowGoods() { return S.goods.filter(g => g.stock <= S.low).sort((a, b) => a.stock - b.stock || b.id - a.id); }
+function itemsOf(sid) { return S.items.filter(i => i.sid === sid); }
+function itemCount(sid) { return itemsOf(sid).reduce((a, i) => a + i.qty, 0); }
+function salesOfDay(day) { return S.sales.filter(s => s.day === day); }
+function topSellers(prefix, n) {
+  const map = {};
+  S.sales.forEach(s => {
+    if (!s.day.startsWith(prefix)) return;
+    itemsOf(s.id).forEach(i => {
+      const k = i.name + '|' + i.spec;
+      if (!map[k]) map[k] = { name: i.name, spec: i.spec, qty: 0, amount: 0 };
+      map[k].qty += i.qty; map[k].amount += i.qty * i.price;
+    });
+  });
+  return Object.values(map).sort((a, b) => b.qty - a.qty).slice(0, n);
+}
+function goodsList(q, cat) {
+  const kw = (q || '').trim();
+  return S.goods.filter(g => {
+    if (cat && cat !== '全部' && g.cat !== cat) return false;
+    if (!kw) return true;
+    return [g.code, g.name, g.color, g.size].some(x => (x || '').indexOf(kw) >= 0);
+  }).sort((a, b) => b.id - a.id);
+}
+
+/* ============================================================
+   视图
+   ============================================================ */
+function render() {
+  refreshDates();
+  const el = document.getElementById('screen');
+  const scrollTop = el.scrollTop;
+  if (ui.tab === 'home') el.innerHTML = homeHTML();
+  else if (ui.tab === 'goods') el.innerHTML = goodsHTML();
+  else if (ui.tab === 'sale') el.innerHTML = saleHTML();
+  else if (ui.tab === 'order') el.innerHTML = orderHTML();
+  else el.innerHTML = reportHTML();
+  el.scrollTop = scrollTop;
+  el.classList.toggle('has-dock', ui.tab === 'sale');
+  renderTabs();
+  const si = document.getElementById('q-input');
+  if (si) si.value = ui.q;
+}
+function renderTabs() {
+  const tabs = [['home','首页'],['goods','商品'],['sale','开单'],['order','单据'],['report','报表']];
+  document.getElementById('tabbar').innerHTML = tabs.map(t =>
+    `<button class="${ui.tab === t[0] ? 'on' : ''}" onclick="go('${t[0]}')">
+      <span>${t[1]}</span><span class="dot"></span></button>`).join('');
+  const tb = document.getElementById('tabbar');
+  document.documentElement.style.setProperty('--tab-h', tb.offsetHeight + 'px');
+}
+function go(tab) {
+  if (tab === 'sale' && ui.tab !== 'sale') { ui.cartMode = cart.length > 0; }
+  ui.tab = tab; flash = (tab === 'home' ? flash : null);
+  render();
+  document.getElementById('screen').scrollTop = 0;
+}
+
+/* ---------------- 首页 ---------------- */
+function backupHint() {
+  if (!S.sales.length) return '';
+  const days = S.lastBackup ? Math.floor((Date.now() - S.lastBackup) / 86400000) : null;
+  if (days !== null && days < 30) return '';
+  const text = days === null ? '还没有备份过，建议现在导出一份' : '距上次备份已经 ' + days + ' 天';
+  return `<div class="notice" onclick="go('report')" style="cursor:pointer">
+    <span class="n1">备份提醒</span><span class="n2">${text} · 去导出 ›</span></div>`;
+}
+
+function homeHTML() {
+  const td = period(TODAY);
+  const md = period(THIS_MONTH);
+  const profit = md.sales - md.cost;
+  const low = lowGoods();
+  const recent = S.sales.slice().sort((a, b) => b.ts - a.ts).slice(0, 3);
+  const cap = td.orders === 0
+    ? '今天还没开单，点下面「开  单」记一单'
+    : `今天 ${td.orders} 单 · 卖出 ${td.pieces} 件 · 客单 ¥${yuan(td.orders ? td.sales / td.orders : 0)}`;
+
+  let lowHTML = '';
+  if (low.length === 0) {
+    lowHTML = `<div class="empty">库存充足，暂时没有需要补的款</div>`;
+  } else {
+    lowHTML = low.slice(0, 3).map(g => {
+      const sub = (g.code ? g.code + ' · ' : '') + spec(g);
+      const right = g.stock <= 0 ? '缺货' : '剩 ' + g.stock;
+      return `<button class="lrow" onclick="restock(${g.id})">
+        <div class="lt"><div class="t ell">${esc(g.name)}</div><div class="s ell">${esc(sub)}</div></div>
+        <div class="r" style="color:${g.stock <= 0 ? 'var(--danger)' : 'var(--warn)'}">${right}</div>
+      </button>`;
+    }).join('');
+  }
+
+  const recentHTML = recent.length === 0
+    ? `<div class="empty">还没有单据，先在「商品」里录入货品，再开第一单</div>`
+    : recent.map(s => `<button class="lrow" onclick="openDetail(${s.id})">
+        <div class="lt"><div class="t ell">${dayCn(s.day)}  ${esc(s.no)}</div>
+        <div class="s ell">${hm(s.ts)} · ${itemCount(s.id)} 件${s.note ? ' · ' + esc(s.note) : ''}</div></div>
+        <div class="r">¥${yuan(s.paid)}</div></button>`).join('');
+
+  return `
+    <div class="hd"><div class="tt">
+      <div class="brand">
+        <div class="bname"><h1>满亿</h1>
+          <div class="en"><span class="lat">MANYI</span><span class="sep"></span><span class="cn">收款一个亿</span></div>
+        </div>
+      </div></div>
+      <div class="status"><i></i>营业中</div>
+    </div>
+
+    <div class="hero">
+      <div class="top"><span>今日营业额</span><span>${weekCn(TODAY)}</span></div>
+      <div class="amt"><i>¥</i><b>${yuan(td.sales)}</b></div>
+      <p class="cap">${cap}</p>
+      <div class="line"></div>
+      <div class="mrow">
+        <div><em>本月销售额</em><b>¥${yuan(md.sales)}</b></div>
+        <div><em>本月毛利</em><b class="g">¥${yuan(profit)}</b></div>
+        <div><em>毛利率</em><b>${md.sales ? pct(profit / md.sales) : '—'}</b></div>
+      </div>
+    </div>
+
+    ${flash ? `<div class="notice"><span class="n1">✓ ${esc(flash)} 已入账</span><span class="n2">库存已扣</span></div>` : ''}
+    ${backupHint()}
+
+    <div class="pad" style="margin-top:12px">
+      <button class="btn gold" style="height:50px;letter-spacing:.1em;font-size:16px" onclick="go('sale')">开  单</button>
+    </div>
+
+    <div class="metrics" style="margin-top:12px">
+      <div class="card"><div class="lbl">库存件数</div><b>${stockPieces()} 件</b></div>
+      <div class="card"><div class="lbl">库存成本</div><b style="font-size:15px">¥${Math.round(stockCost()).toLocaleString('zh-CN')}</b></div>
+      <div class="card"><div class="lbl">本月单数</div><b>${md.orders} 单</b></div>
+    </div>
+
+    <div class="sec"><h2>库存预警</h2>
+      ${low.length ? `<button class="more" onclick="go('goods')">${low.length} 款偏少</button>` : ''}</div>
+    <div class="list">${lowHTML}</div>
+
+    <div class="sec"><h2>最近单据</h2><button class="more" onclick="go('order')">全部 →</button></div>
+    <div class="list">${recentHTML}</div>
+    <div class="sp"></div>`;
+}
+
+/* ---------------- 商品 ---------------- */
+function goodsHTML() {
+  return `
+    <div class="hd"><div class="tt"><h1>商品</h1><p>款号 · 颜色 · 尺码，一个 SKU 一行</p></div>
+      <button class="ghost" onclick="openGoods(null)">＋ 新增</button></div>
+    <div class="pad2" style="margin-top:10px">
+      <input id="q-input" class="txt" placeholder="搜款号、品名、颜色、尺码" oninput="setQuery(this.value)">
+    </div>
+    <div class="chips" id="g-chips">${chipsHTML()}</div>
+    <div class="list" id="g-list" style="margin-top:10px">${goodsListHTML()}</div>
+    <div class="sp"></div>`;
+}
+function chipsHTML() {
+  const all = ['全部'].concat(S.cats);
+  return all.map(c => `<button class="chip ${ui.cat === c ? 'on' : ''}" onclick="setCat('${escAttr(c)}')">${esc(c)}</button>`).join('');
+}
+function goodsListHTML() {
+  const list = goodsList(ui.q, ui.cat);
+  if (!list.length) {
+    return `<div class="empty" style="margin:0">${(ui.q || ui.cat !== '全部') ? '没有匹配的货品，换个词或切回「全部」试试。' : '还没有货品。点右上角「＋ 新增」录入第一款。'}</div>`;
+  }
+  let lastCode = null, out = '';
+  list.forEach(g => {
+    if (g.code && g.code !== lastCode) {
+      out += `<div class="codetag">款号 ${esc(g.code)}</div>`;
+      lastCode = g.code;
+    }
+    const warn = g.stock <= S.low;
+    out += `<button class="grow2" onclick="openActions(${g.id})">
+      <div class="lt"><div class="t ell">${esc(g.name)}</div><div class="s ell">${esc(spec(g))}  ·  ${esc(g.cat)}</div></div>
+      <div class="r"><div class="p">¥${yuan(g.price)}</div>
+      <div class="st ${warn ? 'w' : ''}">${g.stock <= 0 ? '缺货' : '库存 ' + g.stock}</div></div>
+    </button>`;
+  });
+  return out;
+}
+function setQuery(v) {
+  ui.q = v;
+  document.getElementById('g-list').innerHTML = goodsListHTML();
+}
+function setCat(c) {
+  ui.cat = c;
+  document.getElementById('g-chips').innerHTML = chipsHTML();
+  document.getElementById('g-list').innerHTML = goodsListHTML();
+}
+
+/* 操作面板 */
+function openActions(id) {
+  const g = S.goods.find(x => x.id === id); if (!g) return;
+  sheet({
+    title: '商品操作',
+    body: `<div class="lbl" style="margin-bottom:12px">${esc(g.name)}  ${esc(spec(g))} · 库存 ${g.stock}</div>
+      <button class="btn" onclick="closeSheet();openGoods(${id})">修改资料</button>
+      <div style="height:8px"></div>
+      <button class="ghost" style="width:100%;padding:13px" onclick="closeSheet();restock(${id})">补货入库</button>
+      <div style="height:8px"></div>
+      <button class="danger" onclick="closeSheet();confirmDelGoods(${id})">删除这个商品</button>`,
+    ok: '关闭'
+  });
+}
+function confirmDelGoods(id) {
+  const g = S.goods.find(x => x.id === id); if (!g) return;
+  confirmSheet('删除商品', '只删商品档案，已有的单据和销售额都会保留。', '删除', () => {
+    snapshot('删除商品 ' + g.name);
+    S.goods = S.goods.filter(x => x.id !== id);
+    save(); render(); toast('已删除');
+  });
+}
+
+/* 新增 / 修改 */
+function openGoods(id) {
+  const old = id ? S.goods.find(x => x.id === id) : null;
+  let cat = old ? old.cat : S.cats[0];
+  const cats = S.cats.slice();
+  const catHTML = () => cats.map(c =>
+    `<button class="chip ${cat === c ? 'on' : ''}" data-c="${escAttr(c)}" onclick="pickCat(this)">${esc(c)}</button>`).join('');
+
+  sheet({
+    title: old ? '修改商品' : '新增商品',
+    body: `
+      <div class="fld"><label class="lbl">款号</label>
+        <input id="f-code" class="txt" placeholder="如 A1023（可留空）" value="${escAttr(old ? old.code : '')}"></div>
+      <div class="fld"><label class="lbl">品名</label>
+        <input id="f-name" class="txt" placeholder="如 小香风针织开衫" value="${escAttr(old ? old.name : '')}"></div>
+      <div class="fld"><label class="lbl">分类</label>
+        <div class="chips" id="f-cats" style="padding:6px 0 0;flex-wrap:wrap;overflow:visible">${catHTML()}</div></div>
+      <div class="fld"><label class="lbl">颜色</label>
+        <input id="f-color" class="txt" placeholder="如 奶白 / 黑" value="${escAttr(old ? old.color : '')}"></div>
+      <div class="fld"><label class="lbl">尺码</label>
+        <input id="f-size" class="txt" placeholder="如 S / M / L" value="${escAttr(old ? old.size : '')}"></div>
+      <div class="fld two">
+        <div><label class="lbl">进价 ¥</label><input id="f-cost" class="txt" inputmode="decimal" placeholder="0" value="${old && old.cost ? trimNum(old.cost) : ''}"></div>
+        <div><label class="lbl">售价 ¥</label><input id="f-price" class="txt" inputmode="decimal" placeholder="0" value="${old && old.price ? trimNum(old.price) : ''}"></div>
+      </div>
+      <div class="fld"><label class="lbl">${old ? '当前库存（直接改数字）' : '初始库存'}</label>
+        <input id="f-stock" class="txt" inputmode="numeric" placeholder="当前库存件数" value="${old ? old.stock : ''}"></div>
+      <div class="fld"><label class="lbl">备注</label>
+        <input id="f-note" class="txt" placeholder="备注（可选）" value="${escAttr(old ? old.note : '')}"></div>`,
+    ok: '保存',
+    onPickCat: true,
+    onSubmit: () => {
+      const name = val('f-name');
+      if (!name) { toast('品名不能空'); return false; }
+      const price = num(val('f-price'));
+      if (price <= 0) { toast('售价要大于 0'); return false; }
+      const data = {
+        code: val('f-code'), name, cat: cat,
+        color: val('f-color'), size: val('f-size'),
+        cost: Math.max(0, money(num(val('f-cost')))),
+        price: money(price),
+        stock: Math.max(0, Math.floor(num(val('f-stock')))),
+        note: val('f-note')
+      };
+      snapshot(old ? '改商品 ' + name : '新增商品 ' + name);
+      if (old) Object.assign(old, data);
+      else S.goods.push(Object.assign({ id: nextId(S.goods), t: Date.now() }, data));
+      save(); closeSheet(); render(); toast(old ? '已保存' : '已新增');
+    }
+  });
+  // 分类芯片点击
+  document.querySelectorAll('#f-cats .chip').forEach(b => {
+    b.onclick = () => {
+      cat = b.dataset.c;
+      document.querySelectorAll('#f-cats .chip').forEach(x => x.classList.toggle('on', x.dataset.c === cat));
+    };
+  });
+}
+function trimNum(v) { return Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : String(Number(v.toFixed(2))); }
+
+/* 补货 */
+function restock(id) {
+  const g = S.goods.find(x => x.id === id); if (!g) return;
+  sheet({
+    title: '补货入库',
+    body: `<div class="lbl" style="margin-bottom:10px">${esc(g.name)}  ${esc(spec(g))}   当前库存 ${g.stock}</div>
+      <div class="fld"><label class="lbl">本次补货件数</label>
+        <input id="r-qty" class="txt" inputmode="numeric" placeholder="入库数量，如 10" autofocus></div>`,
+    ok: '入库',
+    onSubmit: () => {
+      const n = Math.floor(num(val('r-qty')));
+      if (!(n > 0)) { toast('数量要大于 0'); return false; }
+      if (n > 9999) { toast('一次补货别超过 9999 件'); return false; }
+      snapshot('补货 ' + g.name + ' +' + n);
+      g.stock += n; save(); closeSheet(); render(); toast('已入库 ' + n + ' 件');
+    }
+  });
+}
+
+/* ---------------- 开单 ---------------- */
+function saleHTML() { return ui.cartMode ? cartHTML() : pickerHTML(); }
+
+function pickerHTML() {
+  const list = goodsList(ui.q, ui.cat);
+  const rows = list.length ? list.map(g => `
+    <div class="pickrow">
+      <div class="lt" onclick="addCart(${g.id})" style="cursor:pointer">
+        <div class="t ell">${esc(g.name)}</div>
+        <div class="s ell">${esc(g.code ? g.code + ' · ' + spec(g) : spec(g))}</div>
+      </div>
+      <div class="mid" onclick="addCart(${g.id})" style="cursor:pointer">
+        <div class="p">¥${yuan(g.price)}</div>
+        <div class="st ${g.stock <= 0 ? 'd' : ''}">${g.stock <= 0 ? '缺货' : '库存 ' + g.stock}</div>
+      </div>
+      <button class="add" onclick="addCart(${g.id})">＋</button>
+    </div>`).join('') : `<div class="empty" style="margin:0">没有可选的货品。先到「商品」页新增。</div>`;
+
+  return `
+    <div class="hd"><div class="tt"><h1>开单</h1><p>点货品即加入清单，可按款号搜</p></div>
+      ${cart.length ? `<button class="ghost" onclick="toggleCart(true)">清单 ${cartCount()} 件</button>` : ''}</div>
+    <div class="pad2" style="margin-top:10px">
+      <input id="q-input" class="txt" placeholder="搜款号、品名、颜色、尺码" oninput="setQueryPick(this.value)">
+    </div>
+    <div class="chips" id="p-chips">${chipsHTML()}</div>
+    <div class="list" id="p-list" style="margin-top:10px">${rows}</div>
+    <div class="sp" style="height:14px"></div>
+    <div class="bar dock">
+      <div class="info"><div class="lbl">已选 ${cartCount()} 件</div><b>¥${yuan(cartTotal())}</b></div>
+      <button class="go" onclick="toggleCart(true)">去结算</button>
+    </div>`;
+}
+function setQueryPick(v) {
+  ui.q = v;
+  document.getElementById('p-chips').innerHTML = chipsHTML();
+  const list = goodsList(ui.q, ui.cat);
+  document.getElementById('p-list').innerHTML = list.length ? list.map(g => `
+    <div class="pickrow">
+      <div class="lt" onclick="addCart(${g.id})">
+        <div class="t ell">${esc(g.name)}</div>
+        <div class="s ell">${esc(g.code ? g.code + ' · ' + spec(g) : spec(g))}</div>
+      </div>
+      <div class="mid" onclick="addCart(${g.id})">
+        <div class="p">¥${yuan(g.price)}</div>
+        <div class="st ${g.stock <= 0 ? 'd' : ''}">${g.stock <= 0 ? '缺货' : '库存 ' + g.stock}</div>
+      </div>
+      <button class="add" onclick="addCart(${g.id})">＋</button>
+    </div>`).join('') : `<div class="empty" style="margin:0">没有可选的货品。先到「商品」页新增。</div>`;
+}
+
+function cartHTML() {
+  const rows = cart.length ? cart.map(ln => `
+    <div class="cartcard">
+      <div class="t1"><div class="nm ell">${esc(ln.name)}</div><div class="sum">¥${yuan(ln.price * ln.qty)}</div></div>
+      <div class="t2">
+        <div class="spec ell">${esc(ln.spec)} · ¥${yuan(ln.price)}</div>
+        <button class="del" onclick="delLine(${ln.pid})">×</button>
+        <button class="qbtn" onclick="decQty(${ln.pid})">－</button>
+        <div class="qn">${ln.qty}</div>
+        <button class="qbtn" onclick="incQty(${ln.pid})">＋</button>
+      </div>
+    </div>`).join('') : `<div class="empty" style="margin:0">清单是空的，回去挑几件</div>`;
+
+  return `
+    <div class="hd"><div class="tt"><h1>清单</h1><p>核对件数、单价，再收款</p></div>
+      <button class="ghost" onclick="toggleCart(false)">← 继续挑货</button></div>
+    <div class="list" style="margin-top:12px">${rows}</div>
+    <div class="pad2" style="margin-top:10px">
+      <input id="note-input" class="txt" placeholder="备注：如 老客、换码、微信收款">
+    </div>
+    <div class="sp" style="height:14px"></div>
+    <div class="bar dock">
+      <div class="info"><div class="lbl">合计 ${cartCount()} 件</div><b>¥${yuan(cartTotal())}</b></div>
+      <button class="go" onclick="openPay()">收款</button>
+    </div>`;
+}
+function cartCount() { return cart.reduce((a, l) => a + l.qty, 0); }
+function cartTotal() { return money(cart.reduce((a, l) => a + l.price * l.qty, 0)); }
+function addCart(id) {
+  const g = S.goods.find(x => x.id === id); if (!g) return;
+  if (g.stock <= 0) { toast('这款没库存了，先去补货'); return; }
+  const found = cart.find(l => l.pid === id);
+  if (found) {
+    found.stock = g.stock;
+    if (found.qty + 1 > g.stock) { toast('库存只剩 ' + g.stock + ' 件'); return; }
+    found.qty++;
+  } else {
+    cart.push({ pid: g.id, code: g.code, name: g.name, spec: spec(g), price: g.price, cost: g.cost, qty: 1, stock: g.stock });
+  }
+  ui.cartMode = true; render(); toast('已加入清单');
+}
+function incQty(pid) {
+  const l = cart.find(x => x.pid === pid); if (!l) return;
+  const g = S.goods.find(x => x.id === pid); if (g) l.stock = g.stock;
+  if (l.qty + 1 > l.stock) { toast('库存只剩 ' + l.stock + ' 件'); return; }
+  l.qty++; render();
+}
+function decQty(pid) { const l = cart.find(x => x.pid === pid); if (l && l.qty > 1) l.qty--; render(); }
+function delLine(pid) { cart = cart.filter(x => x.pid !== pid); if (!cart.length) ui.cartMode = false; render(); }
+function toggleCart(on) { ui.cartMode = on; render(); document.getElementById('screen').scrollTop = 0; }
+
+/* 收款：折扣 + 抹零 + 实收 */
+let payDisc = 10, payRound = 0, payAuto = true;
+function openPay() {
+  const base = cartTotal();
+  if (base <= 0) { toast('清单是空的'); return; }
+  payDisc = 10; payRound = 0; payAuto = true;
+  sheet({
+    title: '收款',
+    body: `
+      <div class="lbl">应收</div>
+      <div style="font-family:'Songti SC',serif;font-size:34px;font-weight:700;letter-spacing:.02em;margin:4px 0 4px">
+        ¥ <span id="pay-view">${yuan(base)}</span></div>
+      <div class="lbl" id="pay-break">原价 ¥${yuan(base)}</div>
+
+      <div class="lbl" style="margin-top:16px">折扣</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+        <button class="chip" id="dc-10" style="padding:8px 12px;font-size:12px" onclick="setDisc(10)">不打折</button>
+        <button class="chip" id="dc-95" style="padding:8px 12px;font-size:12px" onclick="setDisc(9.5)">95 折</button>
+        <button class="chip" id="dc-9" style="padding:8px 12px;font-size:12px" onclick="setDisc(9)">9 折</button>
+        <button class="chip" id="dc-88" style="padding:8px 12px;font-size:12px" onclick="setDisc(8.8)">88 折</button>
+      </div>
+      <div class="fld" style="margin-top:8px;display:flex;align-items:center;gap:8px">
+        <input id="pay-disc" class="txt" inputmode="decimal" value="10" style="text-align:center">
+        <span class="lbl" style="white-space:nowrap">折（其它折扣填这里）</span>
+      </div>
+
+      <div class="lbl" style="margin-top:16px">抹零</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+        <button class="chip" id="rc-0" style="padding:8px 12px;font-size:12px" onclick="setRound(0)">不抹零</button>
+        <button class="chip" id="rc-01" style="padding:8px 12px;font-size:12px" onclick="setRound(0.1)">抹到角</button>
+        <button class="chip" id="rc-1" style="padding:8px 12px;font-size:12px" onclick="setRound(1)">抹到元</button>
+      </div>
+
+      <div class="lbl" style="margin-top:16px">实收</div>
+      <div class="fld" style="margin-top:6px">
+        <input id="pay-amt" class="txt" inputmode="decimal" value="${trimNum(base)}" style="font-size:20px;text-align:center">
+      </div>
+      <div class="two" style="gap:8px;margin-top:10px">
+        <button class="ghost" style="flex:1" onclick="payByDue()">按应收</button>
+        <button class="ghost" style="flex:1" onclick="setPayAmt(Math.ceil(payCalc().due / 10) * 10)">凑整</button>
+      </div>`,
+    ok: '确认收款',
+    onSubmit: () => {
+      const paid = num(val('pay-amt'));
+      const c = payCalc(true);
+      doPay(paid > 0 ? paid : c.due, c);
+      return true;
+    }
+  });
+  const discEl = document.getElementById('pay-disc');
+  const amtEl = document.getElementById('pay-amt');
+  discEl.addEventListener('input', () => { payDisc = num(discEl.value) || 10; if (payDisc > 10) payDisc = 10; payAuto = true; payCalc(); });
+  amtEl.addEventListener('input', () => { payAuto = false; payCalc(true); });
+  payCalc();
+}
+
+function payCalc(typingAmt) {
+  const base = cartTotal();
+  let disc = num(val('pay-disc')); if (!(disc > 0) || disc > 10) disc = 10;
+  payDisc = disc;
+  const gross = money(base * disc / 10);
+  const discAmt = money(base - gross);
+  let due = gross;
+  if (payRound > 0) due = money(Math.floor(gross / payRound) * payRound);
+  const cut = money(gross - due);
+  const view = document.getElementById('pay-view');
+  if (view) view.textContent = yuan(due);
+  const brk = document.getElementById('pay-break');
+  if (brk) brk.textContent = '原价 ¥' + yuan(base) + (discAmt > 0 ? ' · 折扣 −¥' + yuan(discAmt) : '') + (cut > 0 ? ' · 抹零 −¥' + yuan(cut) : '');
+  const amt = document.getElementById('pay-amt');
+  if (amt && payAuto && !typingAmt) amt.value = trimNum(due);
+  markChips(disc);
+  return { base, disc, discAmt, cut, due };
+}
+function markChips(disc) {
+  [['dc-10', 10], ['dc-95', 9.5], ['dc-9', 9], ['dc-88', 8.8]].forEach(([id, v]) => {
+    const b = document.getElementById(id); if (b) b.classList.toggle('on', Math.abs(disc - v) < 1e-9);
+  });
+  [['rc-0', 0], ['rc-01', 0.1], ['rc-1', 1]].forEach(([id, v]) => {
+    const b = document.getElementById(id); if (b) b.classList.toggle('on', Math.abs(payRound - v) < 1e-9);
+  });
+}
+function setDisc(v) {
+  payDisc = v; payAuto = true;
+  const el = document.getElementById('pay-disc'); if (el) el.value = trimNum(v);
+  payCalc();
+}
+function setRound(v) {
+  payRound = v; payAuto = true; payCalc();
+}
+function payByDue() {
+  payAuto = true; payCalc();
+  const due = payCalc().due;
+  setPayAmt(due);
+}
+function setPayAmt(v) {
+  const inp = document.getElementById('pay-amt');
+  if (!inp) return;
+  inp.value = trimNum(v);
+  document.getElementById('pay-view').textContent = yuan(v);
+  payAuto = false;
+}
+let paying = false;
+function doPay(paidRaw, calc) {
+  if (paying) return;                     // 防连点生成两张单
+  paying = true;
+  try {
+    if (!cart.length) { toast('清单是空的'); return; }
+    // 收款前再核一次库存：改过库存、退过货都不会卖成负数
+    const short = cart.find(l => {
+      const g = S.goods.find(x => x.id === l.pid);
+      return !g || l.qty > g.stock;
+    });
+    if (short) {
+      const g = S.goods.find(x => x.id === short.pid);
+      toast((g ? g.name : '某款') + ' 只剩 ' + (g ? g.stock : 0) + ' 件，请调整数量');
+      cart = cart.filter(l => l.pid !== short.pid);
+      render();
+      return;
+    }
+    const day = TODAY, now = Date.now();
+    const base = cartTotal();
+    const c = (calc && typeof calc.due === 'number') ? calc : { base, disc: 10, discAmt: 0, cut: 0, due: base };
+    const paid = money(paidRaw > 0 ? paidRaw : c.due);
+    const cost = money(cart.reduce((a, l) => a + l.cost * l.qty, 0));
+    const stamp = yyhhmm(new Date(now));
+    let seq = salesOfDay(day).length + 1, no;
+    do { no = 'M' + stamp + '-' + seq++; } while (S.sales.some(s => s.no === no));
+    const sid = nextId(S.sales);
+    const note = (document.getElementById('note-input') || {}).value || '';
+    snapshot('开单 ' + no);
+    S.sales.push({ id: sid, no, ts: now, day, total: c.base, disc: c.disc, discAmt: c.discAmt, cut: c.cut, due: c.due, paid, cost, note: note.trim() });
+    cart.forEach(l => {
+      S.items.push({ id: nextId(S.items), sid, pid: l.pid, code: l.code, name: l.name, spec: l.spec, qty: l.qty, price: l.price, cost: l.cost });
+      const g = S.goods.find(x => x.id === l.pid);
+      if (g) g.stock -= l.qty;
+    });
+    cart = []; ui.cartMode = false;
+    save(); closeSheet(); flash = no; ui.tab = 'home'; render();
+    document.getElementById('screen').scrollTop = 0;
+    toast('已入账 ' + no);
+  } finally {
+    paying = false;
+  }
+}
+function yyhhmm(d) {
+  const p = n => (n < 10 ? '0' + n : '' + n);
+  return String(d.getFullYear()).slice(2) + p(d.getMonth() + 1) + p(d.getDate()) + p(d.getHours()) + p(d.getMinutes());
+}
+
+/* ---------------- 单据 ---------------- */
+const RANGES = ['今天', '本月', '上月', '全部'];
+function rangeFilter(s, r) {
+  if (r === '今天') return s.day === TODAY;
+  if (r === '本月') return s.day.startsWith(THIS_MONTH);
+  if (r === '上月') return s.day.startsWith(LAST_MONTH);
+  return true;
+}
+function orderHTML() {
+  const all = S.sales.filter(s => rangeFilter(s, ui.range)).sort((a, b) => b.ts - a.ts);
+  const sum = all.reduce((a, s) => a + s.paid, 0);
+  const cost = all.reduce((a, s) => a + s.cost, 0);
+  const visible = all.slice(0, ui.limit || 80);
+
+  // 先算好每天的笔数和小计，避免长列表里反复过滤
+  const dayMap = {};
+  all.forEach(s => {
+    const d = dayMap[s.day] || (dayMap[s.day] = { sum: 0, n: 0 });
+    d.sum += s.paid; d.n++;
+  });
+
+  let lastDay = null, rows = '';
+  visible.forEach(s => {
+    if (s.day !== lastDay) {
+      lastDay = s.day;
+      const d = dayMap[s.day];
+      rows += `<div class="dayhd"><span class="d">${dayCn(s.day)}</span>
+        <span class="n">${d.n} 单 · ¥${yuan(d.sum)}</span></div>`;
+    }
+    rows += `<button class="lrow" style="margin-bottom:8px" onclick="openDetail(${s.id})">
+      <div class="lt"><div class="t ell">${esc(s.no)}</div>
+      <div class="s ell">${hm(s.ts)} · ${itemCount(s.id)} 件${s.disc < 10 ? ' · ' + discText(s.disc) : ''}${s.cut > 0 ? ' · 抹零' : ''}${s.note ? ' · ' + esc(s.note) : ''}</div></div>
+      <div style="width:100px;text-align:right">
+        <div class="r">¥${yuan(s.paid)}</div>
+        <div class="s" style="margin-top:2px">${s.paid < s.total ? '原价 ' + yuan(s.total) : '实收'}</div></div>
+    </button>`;
+  });
+
+  return `
+    <div class="hd"><div class="tt"><h1>单据</h1><p>整单可退，退货会把货品退回库存</p></div></div>
+    <div class="chips">${RANGES.map(r => `<button class="chip ${ui.range === r ? 'on' : ''}" onclick="setRange('${r}')">${r}</button>`).join('')}</div>
+    <div class="sumcard">
+      <div class="grow"><div class="lbl">${ui.range} · 共 ${all.length} 单</div>
+        <b style="font-size:20px;display:block;margin-top:3px">¥${yuan(sum)}</b></div>
+      <div style="width:120px;text-align:right"><div class="lbl">毛利</div>
+        <b style="font-size:16px;color:var(--gold-d);display:block;margin-top:3px">¥${yuan(sum - cost)}</b></div>
+    </div>
+    <div class="list" style="margin-top:10px">${all.length ? rows : `<div class="empty" style="margin:0">这段时间还没有单据</div>`}</div>
+    ${all.length > visible.length ? `<button class="ghost" style="width:100%;margin:10px 0" onclick="moreOrders()">显示更早的单据</button>` : ''}
+    <div class="sp"></div>`;
+}
+function moreOrders() { ui.limit = (ui.limit || 80) + 80; render(); }
+function setRange(r) { ui.range = r; ui.limit = 80; render(); }
+
+function openDetail(sid) {
+  const s = S.sales.find(x => x.id === sid); if (!s) return;
+  const its = itemsOf(sid);
+  sheet({
+    title: '单据明细',
+    body: `
+      <div class="row" style="margin-bottom:8px"><div class="grow"><b style="font-size:13px">${esc(s.no)}</b></div>
+        <div class="lbl">${dayCn(s.day)} ${hm(s.ts)}</div></div>
+      ${s.note ? `<div class="lbl" style="margin-bottom:8px">备注：${esc(s.note)}</div>` : ''}
+      ${its.map(i => `<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)">
+        <div class="grow"><b style="font-size:14px">${esc(i.name)}</b>
+          <div class="lbl" style="margin-top:2px">${esc(i.spec)}  × ${i.qty}  ¥${yuan(i.price)}</div></div>
+        <b style="font-size:14px">¥${yuan(i.price * i.qty)}</b></div>`).join('')}
+      <div style="height:10px"></div>
+      <div class="kv"><span class="k">原价合计</span><span class="v" style="color:var(--sub)">¥${yuan(s.total)}</span></div>
+      ${s.disc < 10 ? `<div style="height:6px"></div>
+      <div class="kv"><span class="k">折扣 ${discText(s.disc)}</span><span class="v" style="color:var(--gold-d)">−¥${yuan(s.discAmt)}</span></div>` : ''}
+      ${s.cut > 0 ? `<div style="height:6px"></div>
+      <div class="kv"><span class="k">抹零</span><span class="v" style="color:var(--gold-d)">−¥${yuan(s.cut)}</span></div>` : ''}
+      <div style="height:6px"></div>
+      <div class="kv"><span class="k">应收</span><span class="v">¥${yuan(s.due)}</span></div>
+      <div style="height:6px"></div>
+      <div class="kv"><span class="k">实收</span><span class="v">¥${yuan(s.paid)}</span></div>
+      <div style="height:6px"></div>
+      <div class="kv"><span class="k">毛利</span><span class="v" style="color:var(--gold-d)">¥${yuan(s.paid - s.cost)}</span></div>
+      <div style="height:14px"></div>
+      <button class="danger" onclick="confirmReturn(${sid})">整单退货 · 退回库存</button>`,
+    ok: '关闭'
+  });
+}
+function confirmReturn(sid) {
+  const s = S.sales.find(x => x.id === sid);
+  confirmSheet('整单退货', '会把这单的商品数量退回库存，单据从列表里删除。确定吗？', '退货', () => {
+    snapshot('退货 ' + (s ? s.no : ''));
+    itemsOf(sid).forEach(i => {
+      const g = S.goods.find(x => x.id === i.pid);
+      if (g) g.stock += i.qty;
+    });
+    S.items = S.items.filter(i => i.sid !== sid);
+    S.sales = S.sales.filter(x => x.id !== sid);
+    save(); closeSheet(); render(); toast('已退货，库存已退回');
+  });
+}
+
+/* ---------------- 报表 ---------------- */
+function reportHTML() {
+  const cur = period(THIS_MONTH), prev = period(LAST_MONTH);
+  const profit = cur.sales - cur.cost;
+  let cmp;
+  if (prev.sales <= 0) cmp = cur.sales <= 0 ? '还没有销售记录' : '上月没有销售，本月新开张';
+  else {
+    const d = (cur.sales - prev.sales) / prev.sales;
+    cmp = '较上月 ' + (d >= 0 ? '↑ ' + pct(d) : '↓ ' + pct(-d)) + '（上月 ¥' + yuan(prev.sales) + '）';
+  }
+  const top = topSellers(THIS_MONTH, 5);
+  const low = lowGoods();
+
+  const topHTML = top.length ? top.map((t, i) => `
+    <div class="row" style="padding:7px 0;${i < top.length - 1 ? 'border-bottom:1px solid var(--line)' : ''}">
+      <div style="width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;
+        font-size:12px;font-weight:700;background:${i === 0 ? '#EFEDE6' : 'var(--soft)'};color:${i === 0 ? 'var(--text)' : 'var(--sub)'}">${i + 1}</div>
+      <div class="grow"><div style="font-size:14px;font-weight:700">${esc(t.name)}</div>
+        <div class="lbl" style="margin-top:1px">${esc(t.spec || '单款')}  ·  卖 ${t.qty} 件</div></div>
+      <b style="font-size:13px">¥${yuan(t.amount)}</b>
+    </div>`).join('') : `<div class="empty" style="margin:0;padding:0;background:none">本月还没有卖出的货品</div>`;
+
+  return `
+    <div class="hd"><div class="tt"><h1>报表</h1><p>本月与上月对比、热销榜、库存概况</p></div></div>
+    <div class="pad" style="margin-top:12px">
+      <div class="card">
+        <div class="row"><div class="grow lbl">${monthCn(THIS_MONTH)}</div>
+          <div style="background:var(--chip);color:var(--gold-d);font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px">本 月</div></div>
+        <div style="display:flex;align-items:baseline;gap:4px;margin:8px 0 4px">
+          <span style="font-size:16px;font-weight:700;color:var(--gold)">¥</span>
+          <span style="font-size:30px;font-weight:700">${yuan(cur.sales)}</span></div>
+        <div class="lbl">${cmp}</div>
+        <div class="divider"></div>
+        <div class="row" style="align-items:flex-start">
+          <div class="grow"><div class="lbl">毛利</div><b style="font-size:14px;color:var(--gold-d);display:block;margin-top:2px">¥${yuan(profit)}</b></div>
+          <div class="grow"><div class="lbl">毛利率</div><b style="font-size:14px;display:block;margin-top:2px">${cur.sales ? pct(profit / cur.sales) : '—'}</b></div>
+          <div class="grow"><div class="lbl">客单价</div><b style="font-size:14px;display:block;margin-top:2px">${cur.orders ? '¥' + yuan(cur.sales / cur.orders) : '—'}</b></div>
+        </div>
+        <div class="row" style="margin-top:10px;align-items:flex-start">
+          <div class="grow"><div class="lbl">单数</div><b style="font-size:14px;display:block;margin-top:2px">${cur.orders} 单</b></div>
+          <div class="grow"><div class="lbl">件数</div><b style="font-size:14px;display:block;margin-top:2px">${cur.pieces} 件</b></div>
+          <div class="grow"><div class="lbl">库存件数</div><b style="font-size:14px;display:block;margin-top:2px">${stockPieces()} 件</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec"><h2>本月热销 Top 5</h2></div>
+    <div class="pad"><div class="card">${topHTML}</div></div>
+
+    <div class="sec"><h2>库存</h2></div>
+    <div class="pad"><div class="card">
+      <div class="kv"><span class="k">库存成本</span><span class="v">¥${yuan(stockCost())}</span></div>
+      <div style="height:6px"></div>
+      <div class="kv"><span class="k">库存件数</span><span class="v">${stockPieces()} 件</span></div>
+      <div style="height:6px"></div>
+      <div class="kv"><span class="k">低于 ${S.low} 件的款</span>
+        <span class="v" style="color:${low.length ? 'var(--warn)' : 'inherit'}">${low.length} 款</span></div>
+    </div></div>
+
+    <div class="sec"><h2>设置</h2></div>
+    <div class="pad"><div class="card">
+      <div class="row"><div class="grow"><div style="font-size:14px;font-weight:700">库存预警线</div>
+        <div class="lbl" style="margin-top:2px">库存小于等于这个数就提醒补货，当前 ${S.low} 件</div></div>
+        <button class="ghost" onclick="editThreshold()">修改</button></div>
+      <div class="divider"></div>
+      <div class="row"><div class="grow"><div style="font-size:14px;font-weight:700">分类管理</div>
+        <div class="lbl" style="margin-top:2px">共 ${S.cats.length} 类，可在新增商品时选择</div></div>
+        <button class="ghost" onclick="addCat()">＋ 加分类</button></div>
+      <div style="height:6px"></div>
+      ${S.cats.map(c => `<div class="row" style="padding:6px 0">
+        <div class="grow lbl" style="font-size:13px">${esc(c)}</div>
+        <button style="border:0;background:none;color:var(--sub);font-size:12px;padding:4px 0 4px 10px" onclick="delCat('${escAttr(c)}')">删除</button></div>`).join('')}
+    </div></div>
+
+    <div class="sec"><h2>数据</h2></div>
+    <div class="pad"><div class="card">
+      <div class="row" style="align-items:flex-start">
+        <div class="grow"><div style="font-size:14px;font-weight:700">导出备份</div>
+          <div class="lbl" style="margin-top:3px">生成 .json 备份文件，存到「文件」App 或发给自己</div>
+          <div class="lbl" style="margin-top:4px;font-size:11px;color:var(--gold-d)">${S.lastBackup ? '上次导出：' + dayCn(backupDay(S.lastBackup)) + ' ' + hm(S.lastBackup) : '还没有导出过备份'}</div></div>
+        <button class="ghost" onclick="exportData()">导出</button></div>
+      <div class="divider"></div>
+      <div class="row" style="align-items:flex-start">
+        <div class="grow"><div style="font-size:14px;font-weight:700">复制备份文本</div>
+          <div class="lbl" style="margin-top:3px">不方便存文件时，把备份内容复制到微信或备忘录</div></div>
+        <button class="ghost" onclick="copyBackup()">复制</button></div>
+      <div class="divider"></div>
+      <div class="row" style="align-items:flex-start">
+        <div class="grow"><div style="font-size:14px;font-weight:700">导入恢复</div>
+          <div class="lbl" style="margin-top:3px">从备份文件恢复，会覆盖当前全部数据</div></div>
+        <button class="ghost" onclick="document.getElementById('import-file').click()">选择文件</button></div>
+      <div class="divider"></div>
+      <div class="row" style="align-items:flex-start">
+        <div class="grow"><div style="font-size:14px;font-weight:700">粘贴备份</div>
+          <div class="lbl" style="margin-top:3px">从复制下来的备份文本恢复</div></div>
+        <button class="ghost" onclick="pasteImport()">粘贴</button></div>
+      <div class="divider"></div>
+      <div class="row" style="align-items:flex-start">
+        <div class="grow"><div style="font-size:14px;font-weight:700">恢复自动快照</div>
+          <div class="lbl" style="margin-top:3px">开单、改商品、退货前系统自动留的最近几份，误操作时可退回</div></div>
+        <button class="ghost" onclick="snapMenu()">查看</button></div>
+      <input type="file" id="import-file" accept=".json,application/json" style="display:none" onchange="handleImport(this)">
+    </div></div>
+
+    <div class="sec"><h2>外观主题</h2></div>
+    <div class="pad"><div class="card">
+      <div class="lbl" style="margin-bottom:10px">换一个顺眼的配色，只影响显示，不动数据</div>
+      <div class="themes">
+        ${THEMES.map(t => `<button class="tbtn ${themeId() === t.id ? 'on' : ''}" onclick="setTheme('${t.id}')">
+          <span class="dot" style="background:${t.c}"></span>${t.name}</button>`).join('')}
+      </div>
+    </div></div>
+
+    <div class="sec"><h2>演示与重置</h2></div>
+    <div class="pad"><div class="card">
+      <div class="row" style="align-items:flex-start">
+        <div class="grow"><div style="font-size:14px;font-weight:700">载入演示数据</div>
+          <div class="lbl" style="margin-top:3px">写入一批示例货品和单据，方便先看效果</div></div>
+        <button class="ghost" onclick="loadDemo()">载入</button></div>
+      <div class="divider"></div>
+      <div class="row" style="align-items:flex-start">
+        <div class="grow"><div style="font-size:14px;font-weight:700">清空所有数据</div>
+          <div class="lbl" style="margin-top:3px">商品、单据、设置全部恢复到初始状态</div></div>
+        <button class="ghost" style="color:var(--danger)" onclick="clearAll()">清空</button></div>
+    </div></div>
+
+    <div class="pad" style="margin:16px 0 24px"><div class="lbl" style="font-size:11px">满亿 · 网页本地版 v${APP_VER}，数据只存在这台手机里，不上传任何服务器。</div></div>`;
+}
+
+function editThreshold() {
+  sheet({
+    title: '库存预警线',
+    body: `<div class="fld"><label class="lbl">库存 ≤ 这个数时提醒</label>
+      <input id="t-low" class="txt" inputmode="numeric" value="${S.low}"></div>
+      <div class="lbl">建议 1–5。设为 0 则只在缺货时提醒。</div>`,
+    ok: '保存',
+    onSubmit: () => {
+      let n = parseInt(val('t-low'), 10);
+      if (!isFinite(n) || n < 0) n = 2;
+      S.low = n; save(); closeSheet(); render(); toast('已保存');
+    }
+  });
+}
+function addCat() {
+  sheet({
+    title: '添加分类',
+    body: `<div class="fld"><label class="lbl">新分类名</label>
+      <input id="c-name" class="txt" placeholder="如 衬衫 / 童装 / 球衣"></div>`,
+    ok: '添加',
+    onSubmit: () => {
+      const s = val('c-name');
+      if (!s) { toast('名称不能空'); return false; }
+      if (S.cats.indexOf(s) >= 0) { toast('这个分类已经有了'); return false; }
+      S.cats.push(s); save(); closeSheet(); render(); toast('已添加');
+    }
+  });
+}
+function delCat(name) {
+  S.cats = S.cats.filter(c => c !== name);
+  if (ui.cat === name) ui.cat = '全部';
+  save(); render();
+}
+
+/* ---------------- 备份与恢复 ---------------- */
+function backupDay(ts) {
+  const d = new Date(ts); const p = n => (n < 10 ? '0' + n : '' + n);
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+function buildBackup() {
+  return {
+    app: 'manyi', kind: 'full-backup', version: 1,
+    exportedAt: new Date().toISOString(),
+    goods: S.goods, sales: S.sales, items: S.items, cats: S.cats, low: S.low
+  };
+}
+function backupName() {
+  const d = new Date(); const p = n => (n < 10 ? '0' + n : '' + n);
+  return '满亿-备份-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + '.json';
+}
+function markBackup() { S.lastBackup = Date.now(); save(); render(); }
+
+function exportData() {
+  const json = JSON.stringify(buildBackup(), null, 2);
+  try {
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = backupName();
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+    markBackup();
+    toast('已导出，请在「文件」里保存');
+  } catch (e) {
+    copyBackup();
+  }
+}
+
+function copyBackup() {
+  const json = JSON.stringify(buildBackup());
+  sheet({
+    title: '复制备份文本',
+    body: `<div class="lbl" style="margin-bottom:6px">复制下面全部内容，粘贴到微信「文件传输助手」或备忘录保存。恢复时用「导入恢复 → 粘贴备份」。</div>
+      <textarea id="bk-text" readonly style="width:100%;height:34vh;border:0;border-radius:10px;background:var(--soft);
+        color:var(--text);font-size:11px;padding:10px;font-family:ui-monospace,Menlo,monospace;resize:none">${esc(json)}</textarea>`,
+    ok: '关闭'
+  });
+  setTimeout(() => {
+    const t = document.getElementById('bk-text');
+    if (!t) return;
+    t.focus(); t.select();
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(json).then(() => toast('已复制'), () => {});
+      else document.execCommand('copy');
+    } catch (e) {}
+  }, 120);
+}
+
+function handleImport(input) {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    let data;
+    try { data = JSON.parse(reader.result); } catch (e) { toast('文件读不出来，不是有效的备份'); input.value = ''; return; }
+    askImport(data);
+    input.value = '';
+  };
+  reader.readAsText(f, 'utf-8');
+}
+function pasteImport() {
+  sheet({
+    title: '粘贴备份',
+    body: `<div class="lbl" style="margin-bottom:6px">把之前复制的那段备份内容粘贴进来</div>
+      <textarea id="paste-text" placeholder='{"app":"manyi",...}' style="width:100%;height:34vh;border:0;border-radius:10px;background:var(--soft);
+        color:var(--text);font-size:11px;padding:10px;font-family:ui-monospace,Menlo,monospace;resize:none"></textarea>`,
+    ok: '下一步',
+    onSubmit: () => {
+      let data;
+      try { data = JSON.parse(val('paste-text')); } catch (e) { toast('内容不完整，检查是否漏了开头或结尾'); return false; }
+      setTimeout(() => askImport(data), 0);
+    }
+  });
+}
+function askImport(data) {
+  if (!data || !Array.isArray(data.goods) || !Array.isArray(data.sales) || !Array.isArray(data.items)) {
+    toast('这不是满亿的备份文件'); return;
+  }
+  const when = data.exportedAt ? new Date(data.exportedAt) : null;
+  const desc = when && !isNaN(when)
+    ? '备份时间 ' + backupDay(when.getTime()) + ' ' + hm(when.getTime())
+    : '备份文件';
+  confirmSheet('导入备份', desc + '：' + data.goods.length + ' 款商品、' + data.sales.length + ' 张单据。导入会覆盖当前全部数据，确定吗？', '导入并覆盖', () => {
+    applyBackup(data);
+  });
+}
+function snapMenu() {
+  const snaps = readSnaps();
+  if (!snaps.length) { toast('还没有可用的自动快照'); return; }
+  const rows = snaps.slice().reverse().map((s, k) => {
+    const i = snaps.length - 1 - k;
+    let cnt = '内容已损坏';
+    try {
+      const d = JSON.parse(s.json);
+      cnt = (d.goods || []).length + ' 款 · ' + (d.sales || []).length + ' 单';
+    } catch (e) {}
+    return `<div class="row" style="padding:8px 0">
+        <div class="grow"><div style="font-size:13px;font-weight:700">${esc(s.tag || '自动快照')}</div>
+          <div class="lbl">${hm(s.at)} · ${cnt}</div></div>
+        <button class="ghost" onclick="applySnap(${i})">恢复</button></div>`;
+  }).join('<div class="divider"></div>');
+  sheet({
+    title: '自动快照',
+    body: `<div class="lbl" style="margin-bottom:8px">开单、改商品、补货、退货、导入、清空前都会自动留一份，最多 6 份，只存在这台手机里。</div>${rows}`,
+    ok: '关闭'
+  });
+}
+function applySnap(i) {
+  const sn = readSnaps()[i];
+  if (!sn) { toast('这份快照不在了'); return; }
+  let d;
+  try { d = JSON.parse(sn.json); } catch (e) { toast('快照内容已损坏'); return; }
+  if (!d || !Array.isArray(d.goods)) { toast('快照内容已损坏'); return; }
+  confirmSheet('恢复快照',
+    (sn.tag || '自动快照') + '（' + hm(sn.at) + '）：' + d.goods.length + ' 款商品、' + (d.sales || []).length + ' 张单据。恢复会覆盖当前数据。',
+    '恢复', () => applyBackup(d));
+}
+function applyBackup(data) {
+  snapshot('导入前');
+  const numOr = (v, d) => (typeof v === 'number' && isFinite(v)) ? v : d;
+  const goods = data.goods.map((g, i) => ({
+    id: numOr(g.id, i + 1), code: g.code || '', name: g.name || '未命名', cat: g.cat || '其他',
+    color: g.color || '', size: g.size || '', cost: numOr(g.cost, 0), price: numOr(g.price, 0),
+    stock: numOr(g.stock, 0), note: g.note || '', t: numOr(g.t, Date.now())
+  }));
+  const sales = data.sales.map((s, i) => {
+    const total = numOr(s.total, 0);
+    const disc = (typeof s.disc === 'number' && s.disc > 0 && s.disc <= 10) ? s.disc : 10;
+    const cut = numOr(s.cut, 0);
+    return {
+      id: numOr(s.id, i + 1), no: s.no || ('M' + i), ts: numOr(s.ts, Date.now()), day: s.day || TODAY,
+      total: money(total), disc, discAmt: money(numOr(s.discAmt, total - total * disc / 10)),
+      cut: money(cut), due: money(numOr(s.due, total * disc / 10 - cut)),
+      paid: money(numOr(s.paid, 0)), cost: money(numOr(s.cost, 0)), note: s.note || ''
+    };
+  });
+  const items = data.items.map((it, i) => ({
+    id: numOr(it.id, i + 1), sid: numOr(it.sid, 0), pid: numOr(it.pid, 0), code: it.code || '',
+    name: it.name || '', spec: it.spec || '单款', qty: numOr(it.qty, 1), price: numOr(it.price, 0), cost: numOr(it.cost, 0)
+  }));
+  S = {
+    goods, sales, items,
+    cats: Array.isArray(data.cats) && data.cats.length ? data.cats.slice() : DEFAULT_CATS.slice(),
+    low: numOr(data.low, 2),
+    lastBackup: S.lastBackup || null,
+    version: DATA_VER
+  };
+  cart = []; flash = null; ui.cat = '全部'; ui.q = '';
+  save(); closeSheet(); ui.tab = 'report'; render();
+  toast('已恢复 ' + goods.length + ' 款商品、' + sales.length + ' 张单据');
+}
+
+/* 演示数据 */
+function loadDemo() {
+  confirmSheet('载入演示数据', '会用示例货品和单据覆盖当前数据，确定吗？', '载入', () => {
+    snapshot('载入演示前');
+    const cats = DEFAULT_CATS.slice();
+    const defs = [
+      ['A1023','小香风针织开衫','上衣','奶白 / 黑','S / M / L',68,158,6],
+      ['G700','大容量帆布托特包','配饰','米白','均码',42,69,4],
+      ['F601','真丝印花小方巾','配饰','藕粉','均码',26,59,1],
+      ['D311','高腰直筒牛仔裤','裤装','深蓝','26 / 27 / 28',72,159,8],
+      ['K208','羊毛混纺半身裙','裙装','燕麦','S / M',86,219,3],
+      ['W415','短款羽绒服','外套','墨黑','M / L',210,499,2],
+      ['B902','棉质圆领打底衫','内衣','白 / 灰','均码',32,79,12],
+      ['S530','厚底乐福鞋','鞋','焦糖','36 / 37 / 38',95,229,5],
+      ['T118','羊绒围巾','配饰','驼色','均码',78,199,0],
+      ['C360','修身针织连衣裙','裙装','雾蓝','S / M',110,259,3]
+    ];
+    const goods = defs.map((d, i) => ({
+      id: i + 1, code: d[0], name: d[1], cat: d[2], color: d[3], size: d[4],
+      cost: d[5], price: d[6], stock: d[7], note: '', t: Date.now() - i * 1000
+    }));
+    const now = new Date();
+    const day = TODAY;
+    const ts = (h, m) => new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m).getTime();
+    const mkSale = (id, h, m, items, paid) => {
+      const total = items.reduce((a, it) => a + it.price * it.qty, 0);
+      const cost = items.reduce((a, it) => a + it.cost * it.qty, 0);
+      return { sale: { id, no: 'M' + yyhhmm(new Date(ts(h, m))) + '-' + id, ts: ts(h, m), day, total, paid, cost, note: '' },
+               items: items };
+    };
+    const plan = [
+      mkSale(1, 10, 12, [{ pid: 1, code: 'A1023', name: '小香风针织开衫', spec: '奶白 / 黑', qty: 1, price: 158, cost: 68 },
+                        { pid: 7, code: 'B902', name: '棉质圆领打底衫', spec: '白 / 灰', qty: 2, price: 79, cost: 32 }], 316),
+      mkSale(2, 11, 40, [{ pid: 8, code: 'S530', name: '厚底乐福鞋', spec: '焦糖', qty: 1, price: 229, cost: 95 }], 229),
+      mkSale(3, 14, 5, [{ pid: 3, code: 'F601', name: '真丝印花小方巾', spec: '藕粉', qty: 1, price: 59, cost: 26 }], 59),
+      mkSale(4, 15, 32, [{ pid: 5, code: 'K208', name: '羊毛混纺半身裙', spec: '燕麦', qty: 2, price: 219, cost: 86 },
+                        { pid: 9, code: 'T118', name: '羊绒围巾', spec: '驼色', qty: 1, price: 199, cost: 78 }], 637),
+      mkSale(5, 16, 18, [{ pid: 4, code: 'D311', name: '高腰直筒牛仔裤', spec: '深蓝', qty: 1, price: 159, cost: 72 }], 159),
+      mkSale(6, 17, 2, [{ pid: 2, code: 'G700', name: '大容量帆布托特包', spec: '米白', qty: 1, price: 69, cost: 42 }], 69)
+    ];
+    let itemId = 1;
+    const items = [];
+    plan.forEach(p => {
+      p.items.forEach(it => {
+        const g = goods.find(x => x.id === it.pid);
+        items.push({ id: itemId++, sid: p.sale.id, pid: it.pid, code: it.code, name: it.name,
+          spec: g ? spec(g) : it.spec, qty: it.qty, price: it.price, cost: it.cost });
+        if (g) g.stock = Math.max(0, g.stock - it.qty);
+      });
+    });
+    S = { goods, sales: plan.map(p => p.sale), items, cats, low: 2 };
+    save(); closeSheet(); ui.tab = 'home'; ui.range = '今天'; ui.cat = '全部'; ui.q = '';
+    render(); toast('演示数据已载入');
+  });
+}
+function clearAll() {
+  confirmSheet('清空所有数据', '商品、单据、分类和设置都会清空，无法恢复。确定吗？', '清空', () => {
+    snapshot('清空前');
+    localStorage.removeItem(KEY);
+    S = load(); cart = []; flash = null; ui = { tab: 'home', q: '', cat: '全部', cartMode: false, range: '今天' };
+    closeSheet(); render(); toast('已清空');
+  });
+}
+
+/* ============================================================
+   弹层 / 通用
+   ============================================================ */
+let sheetSubmit = null;
+function sheet(opts) {
+  const root = document.getElementById('modal-root');
+  root.innerHTML = `<div class="mask" onclick="if(event.target===this)closeSheet()">
+    <div class="sheet">
+      <div class="sh"><h3>${esc(opts.title)}</h3><button class="x" onclick="closeSheet()">×</button></div>
+      <div class="content">${opts.body}</div>
+      <div class="bar2">
+        ${opts.ok === '关闭'
+          ? `<button class="ok" onclick="closeSheet()">关闭</button>`
+          : `<button class="ghost" onclick="closeSheet()">取消</button>
+             <button class="ok" id="sheet-ok">${esc(opts.ok || '保存')}</button>`}
+      </div>
+    </div></div>`;
+  sheetSubmit = opts.onSubmit || null;
+  const ok = document.getElementById('sheet-ok');
+  if (ok) ok.onclick = () => { if (!sheetSubmit || sheetSubmit()) closeSheet(); };
+}
+function confirmSheet(title, text, okText, fn) {
+  sheet({ title, body: `<div style="font-size:14px;line-height:1.6">${esc(text)}</div>`, ok: okText, onSubmit: fn });
+}
+function closeSheet() {
+  document.getElementById('modal-root').innerHTML = '';
+  sheetSubmit = null;
+}
+function val(id) { const e = document.getElementById(id); return e ? e.value.trim() : ''; }
+function toast(msg) {
+  const r = document.getElementById('toast-root');
+  r.innerHTML = `<div class="toast">${esc(msg)}</div>`;
+  clearTimeout(window.__tt);
+  window.__tt = setTimeout(() => { r.innerHTML = ''; }, 1800);
+}
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function escAttr(s) { return esc(s).replace(/'/g, '&#39;'); }
+
+/* ============================================================
+   外观主题：黑白 / 雾青 / 藏蓝
+   ============================================================ */
+const THEME_KEY = 'manyi_theme';
+const THEMES = [
+  { id: 'ink',  name: '黑白', c: '#1C1B19' },
+  { id: 'jade', name: '雾青', c: '#2B5648' },
+  { id: 'navy', name: '藏蓝', c: '#2A3B5A' }
+];
+function themeId() {
+  const q = new URLSearchParams(location.search).get('theme');
+  if (q && THEMES.some(t => t.id === q)) return q;
+  let t = null;
+  try { t = localStorage.getItem(THEME_KEY); } catch (e) {}
+  return THEMES.some(x => x.id === t) ? t : 'ink';
+}
+function applyTheme() { document.body.dataset.theme = themeId(); }
+function setTheme(id) {
+  try { localStorage.setItem(THEME_KEY, id); } catch (e) {}
+  applyTheme();
+  render();
+}
+
+applyTheme();
+render();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  const before = TODAY;
+  refreshDates();
+  if (before !== TODAY) { ui.limit = 80; render(); }
+});
+
+/* 尽量让系统别清掉本地数据（Chrome/安卓有效，iOS 由系统决定） */
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+
+/* 离线缓存：装到主屏后断网也能打开已缓存的版本 */
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
+
+
+
