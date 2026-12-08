@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>表格小助理 · 正在打开</title>
+<style>
+html,body{margin:0;height:100%;background:#FBF7F3;color:#5A4A47;
+font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px}
+.dot{width:34px;height:34px;border-radius:50%;border:2px solid #E7D8D4;border-top-color:#B77C88;
+animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+p{font-size:13px;letter-spacing:.18em;margin:0;color:#A08B86}
+</style></head><body><div class="wrap"><div class="dot"></div><p>正在打开表格小助理</p></div>
+<script>
+(async function(){
+  try{
+    var n=6, chunks=[];
+    for(var i=1;i<=n;i++){
+      var r=await fetch('p'+i+'.txt',{cache:'force-cache'});
+      if(!r.ok) throw new Error('part '+i+' '+r.status);
+      chunks.push(await r.text());
+    }
+    var text=chunks.join('');
+    document.open(); document.write(text); document.close();
+  }catch(e){
+    document.querySelector('p').textContent='打开失败，请刷新重试';
+    document.querySelector('.dot').style.animation='none';
+    console.error(e);
+  }
+})();
+</script></body></html>
