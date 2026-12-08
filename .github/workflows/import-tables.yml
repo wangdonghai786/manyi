@@ -19,13 +19,17 @@ jobs:
 
       - name: Download and unpack app
         env:
-          ZIP_URL: https://aka.doubaocdn.com/s/TF6GJUloeM
+          SRC_ZIP: https://github.com/wangdonghai786/tables-assistant/archive/refs/heads/main.zip
         run: |
+          curl -L --fail --retry 3 "$SRC_ZIP" -o /tmp/src.zip
+          unzip -q /tmp/src.zip -d /tmp/src
           rm -rf tables-app
           mkdir -p tables-app
-          curl -L --fail --retry 3 "$ZIP_URL" -o /tmp/tables-app.zip
-          unzip -q /tmp/tables-app.zip -d tables-app
+          cp /tmp/src/tables-assistant-main/index.html tables-app/
+          cp -r /tmp/src/tables-assistant-main/assets tables-app/assets
+          cp /tmp/src/tables-assistant-main/README.md tables-app/README.md || true
           touch tables-app/.nojekyll
+          du -sh tables-app
           ls -la tables-app
 
       - name: Commit app into manyi repository
