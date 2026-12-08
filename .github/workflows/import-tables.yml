@@ -1,0 +1,41 @@
+name: Import 表格小助理
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-tables.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download and unpack app
+        env:
+          ZIP_URL: https://aka.doubaocdn.com/s/TF6GJUloeM
+        run: |
+          rm -rf tables-app
+          mkdir -p tables-app
+          curl -L --fail --retry 3 "$ZIP_URL" -o /tmp/tables-app.zip
+          unzip -q /tmp/tables-app.zip -d tables-app
+          touch tables-app/.nojekyll
+          ls -la tables-app
+
+      - name: Commit app into manyi repository
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "no changes"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tables-app
+          git commit -m "feat: add tables assistant web app"
+          git push
