@@ -1,0 +1,51 @@
+    a.download = `${S.name || '表格'}-${cur().name}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    S.dirty = false; closeModal(); render(); toast('已导出 CSV');
+  } catch (e) { console.error(e); toast('导出失败：' + e.message); }
+}
+
+/* ---------- 弹层 ---------- */
+function modal(title, body, onOk) {
+  $('modal').innerHTML = `<div class="mask mid" onclick="if(event.target===this)closeModal()">
+    <div class="sheet">
+      <div class="sh"><h3>${title}</h3><button class="x" onclick="closeModal()">×</button></div>
+      ${body}
+    </div></div>`;
+  if (onOk) {
+    const b = $('modal').querySelector('.primary');
+    if (b) b.onclick = onOk;
+  }
+}
+function closeModal() { $('modal').innerHTML = ''; }
+
+/* ---------- 示例 ---------- */
+function loadDemo() {
+  const rows = [
+    ['日期', '款号', '品名', '数量', '单价', '金额'],
+    ['2026-12-01', 'C360', '修身针织连衣裙', 3, 259, 777],
+    ['2026-12-02', 'T118', '羊绒围巾', 5, 199, 995],
+    ['2026-12-02', 'S530', '厚底乐福鞋', 2, 229, 458],
+    ['2026-12-03', 'B902', '棉质圆领打底衫', 8, 79, 632],
+    ['2026-12-04', 'W415', '短款羽绒服', 1, 499, 499],
+    ['2026-12-05', 'C360', '修身针织连衣裙', 2, 259, 518],
+    ['2026-12-06', 'K208', '羊毛混纺半身裙', 4, 219, 876],
+    ['2026-12-06', 'T118', '羊绒围巾', 3, 199, 597],
+    ['2026-12-07', 'S530', '厚底乐福鞋', 1, 229, 229],
+    ['', '', '合计', 29, '', 5581]
+  ];
+  S.sheets = [{ name: '销售明细', rows, widths: [12, 10, 22, 8, 10, 12], merges: [], prefix: [], mergesDirty: false }];
+  S.name = '示例-销售明细'; S.idx = 0; S.dirty = false; S.undo = []; S.mergesDirty = false;
+  showWorkspace(); toast('示例已载入，可以直接改');
+}
+
+/* ---------- 拖拽 ---------- */
+['dragenter','dragover'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); }));
+document.addEventListener('drop', e => {
+  e.preventDefault();
+  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) openFile(f);
+});
+</script>
+</body>
+</html>
