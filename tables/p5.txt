@@ -1,0 +1,218 @@
+      <button class="item" onclick="deleteRow(${r});closeModal()"><span class="ic">－</span>删除这一行</button>
+    </div>`);
+}
+function insertRow(at) {
+  snap();
+  cur().rows.splice(at, 0, Array(sheetCols(cur())).fill(''));
+  S.dirty = true; cur().mergesDirty = true; closeModal(); render(); toast('已插入一行');
+}
+function deleteRow(r) {
+  if (r === 0) { toast('表头行不能删，可在列菜单里改名'); return; }
+  snap();
+  cur().rows.splice(r, 1);
+  S.dirty = true; cur().mergesDirty = true; S.selRow = -1; closeModal(); render(); toast('已删除一行');
+}
+
+function colMenu(c) {
+  const sh = cur();
+  const name = sh.rows[0][c] || '列 ' + (c + 1);
+  modal(`列 · ${esc(name)}`, `
+    <div class="sub">这一列有 ${sh.rows.length - 1} 行数据</div>
+    <div class="list">
+      <button class="item" onclick="sortCol(${c},true)"><span class="ic">↑</span>升序排</button>
+      <button class="item" onclick="sortCol(${c},false)"><span class="ic">↓</span>降序排</button>
+      <button class="item" onclick="filterCol(${c})"><span class="ic">滤</span>只看某个值</button>
+      <button class="item" onclick="renameCol(${c})"><span class="ic">Aa</span>改列名</button>
+      <button class="item" onclick="insertCol(${c})"><span class="ic">＋</span>左边插一列</button>
+      <button class="item" onclick="deleteCol(${c})"><span class="ic">－</span>删除这一列</button>
+    </div>`);
+}
+function isTotalRow(r) {
+  const t = String((r && r[0]) || '').replace(/\s+/g, '').replace(/[:：]/g, '');
+  return /^(合计|总计|小计|共计|汇总|总合计|sub\s*total|total)$/i.test(t);
+}
+function sortCol(c, asc) {
+  snap();
+  const sh = cur();
+  const head = sh.rows[0];
+  const all = sh.rows.slice(1);
+  const totals = all.filter(isTotalRow);
+  const body = all.filter(r => !isTotalRow(r));
+  const numeric = body.filter(r => typeof r[c] === 'number').length > body.length * 0.6;
+  body.sort((a, b) => {
+    const x = a[c], y = b[c];
+    const ex = x === '' || x == null, ey = y === '' || y == null;
+    if (ex && ey) return 0;
+    if (ex) return 1;
+    if (ey) return -1;
+    if (numeric) return (Number(x) || 0) - (Number(y) || 0);
+    return String(x).localeCompare(String(y), 'zh-CN');
+  });
+  if (!asc) body.reverse();
+  sh.rows = [head, ...body, ...totals];
+  S.dirty = true; cur().mergesDirty = true;
+  closeModal(); render(); toast(asc ? '已按升序排好' : '已按降序排好');
+}
+
+function filterCol(c) {
+  const sh = cur();
+  const vals = [];
+  for (let r = 1; r < sh.rows.length; r++) {
+    const v = sh.rows[r][c];
+    if (v === '' || v == null) continue;
+    if (!vals.includes(v)) vals.push(v);
+  }
+  const head = sh.rows[0][c] || '列 ' + (c + 1);
+  const list = vals.slice(0, 40);
+  modal(`筛选 · ${esc(head)}`, `
+    <div class="sub">选一个值，只显示包含它的行（最多列 40 个值）</div>
+    <div class="vals">${list.map(v => `<button class="${S.filter && S.filter.c === c && S.filter.v === String(v) ? 'on' : ''}"
+      data-v="${esc(v)}" onclick="applyFilter(${c}, this.dataset.v)">${esc(v)}</button>`).join('') || '<span class="small">这一列没有可筛选的值</span>'}</div>
+    <button class="secondary" style="margin-top:14px" onclick="clearFilter();closeModal()">清除筛选</button>`);
+}
+function applyFilter(c, v) {
+  S.filter = { c, v: String(v) }; S.limit = MAXROWS; closeModal(); render(); toast('已筛选');
+}
+function renameCol(c) {
+  const sh = cur();
+  modal('改列名', `
+    <div class="field"><label>列名</label><input id="colname" value="${String(sh.rows[0][c] ?? '').replace(/"/g,'&quot;')}"></div>
+    <button class="primary" id="cnok">保存</button>`, () => {
+    snap();
+    sh.rows[0][c] = $('colname').value.trim();
+    S.dirty = true; closeModal(); render();
+  });
+  setTimeout(() => { const i = $('colname'); if (i) i.select(); }, 60);
+}
+function insertCol(c) {
+  snap();
+  cur().rows.forEach(r => r.splice(c, 0, ''));
+  cur().widths.splice(c, 0, 0);
+  S.dirty = true; cur().mergesDirty = true; closeModal(); render(); toast('已插入一列');
+}
+function deleteCol(c) {
+  const sh = cur();
+  if (sheetCols(sh) <= 1) { toast('至少留一列'); return; }
+  snap();
+  sh.rows.forEach(r => r.splice(c, 1));
+  sh.widths.splice(c, 1);
+  if (S.filter && S.filter.c === c) S.filter = null;
+  S.dirty = true; cur().mergesDirty = true; closeModal(); render(); toast('已删除这一列');
+}
+
+/* ---------- 批量操作 ---------- */
+function openOps() {
+  if (!S.sheets.length) { toast('先导入一个表格'); return; }
+  const sh = cur();
+  modal('整理', `
+    <div class="sub">改完记得导出。下面这些操作都可以撤销。</div>
+    <div class="list">
+      <button class="item" onclick="doDedupe()"><span class="ic">≣</span>去掉完全重复的行<small>按整行内容比较</small></button>
+      <button class="item" onclick="doDropEmpty()"><span class="ic">⌫</span>删掉空行</button>
+      <button class="item" onclick="doSummary()"><span class="ic">Σ</span>底部加一行合计<small>数字列自动求和</small></button>
+      <button class="item" onclick="addRowBottom()"><span class="ic">＋</span>末尾加一行空白</button>
+      <button class="item" onclick="addColRight()"><span class="ic">＋</span>右边加一列空白</button>
+      <button class="item" onclick="openExport()"><span class="ic">⤓</span>导出到本地<small>Excel / CSV</small></button>
+    </div>`);
+}
+function addRowBottom() {
+  if (!S.sheets.length) { toast('先导入一个表格'); return; }
+  snap();
+  const sh = cur();
+  sh.rows.push(Array(sheetCols(sh)).fill(''));
+  S.dirty = true; S.selRow = sh.rows.length - 1;
+  closeModal(); render(); toast('已加一行');
+}
+function addColRight() {
+  if (!S.sheets.length) { toast('先导入一个表格'); return; }
+  snap();
+  const sh = cur();
+  sh.rows.forEach(r => r.push(''));
+  sh.widths.push(0);
+  S.dirty = true; cur().mergesDirty = true;
+  closeModal(); render(); toast('已加一列');
+}
+function doDedupe() {
+  if (!S.sheets.length) { toast('先导入一个表格'); return; }
+  const sh = cur();
+  const head = sh.rows[0];
+  const seen = new Set(); const body = [];
+  sh.rows.slice(1).forEach(r => {
+    const k = JSON.stringify(r);
+    if (seen.has(k)) return;
+    seen.add(k); body.push(r);
+  });
+  if (body.length === sh.rows.length - 1) { closeModal(); toast('没有重复的行'); return; }
+  snap();
+  sh.rows = [head, ...body];
+  S.dirty = true; closeModal(); render(); toast(`去掉了 ${sh.rows.length - 1 - body.length} 行重复`);
+}
+function doDropEmpty() {
+  if (!S.sheets.length) { toast('先导入一个表格'); return; }
+  const sh = cur();
+  const head = sh.rows[0];
+  const body = sh.rows.slice(1).filter(r => r.some(v => v !== '' && v != null));
+  if (body.length === sh.rows.length - 1) { closeModal(); toast('没有空行'); return; }
+  snap();
+  sh.rows = [head, ...body];
+  S.dirty = true; closeModal(); render(); toast('空行已删掉');
+}
+function doSummary() {
+  if (!S.sheets.length) { toast('先导入一个表格'); return; }
+  const sh = cur();
+  const cols = sheetCols(sh);
+  const head = sh.rows[0];
+  const body = sh.rows.slice(1).filter(r => !isTotalRow(r));
+  const row = Array(cols).fill('');
+  row[0] = '合计';
+  for (let c = 0; c < cols; c++) {
+    let sum = 0, n = 0;
+    body.forEach(r => {
+      const v = r[c];
+      if (typeof v === 'number' && Number.isFinite(v)) { sum += v; n++; }
+    });
+    if (n) row[c] = Math.round(sum * 100) / 100;
+  }
+  snap();
+  sh.rows = [head, ...body, row];
+  S.dirty = true; closeModal(); render(); toast('已在底部加合计行');
+}
+
+/* ---------- 导出 ---------- */
+function openExport() {
+  if (!S.sheets.length) { toast('先导入一个表格'); return; }
+  modal('导出', `
+    <div class="sub">导出的文件会存到你选择的位置。数值、列宽和原有合并单元格尽量保留；字体颜色、底色这类格式浏览器里做不到完全还原。</div>
+    <div class="list">
+      <button class="item" onclick="exportXlsx()"><span class="ic">X</span>导出 Excel（.xlsx）<small>所有工作表</small></button>
+      <button class="item" onclick="exportCsv()"><span class="ic">C</span>导出 CSV<small>仅当前表</small></button>
+    </div>`);
+}
+function allRows(sh) { return (sh.prefix && sh.prefix.length ? sh.prefix : []).concat(sh.rows); }
+function buildSheet(sh) {
+  const ws = XLSX.utils.aoa_to_sheet(allRows(sh));
+  if (sh.widths.length) {
+    ws['!cols'] = sh.widths.map(w => ({ wch: Math.max(6, Math.min(40, w || 10)) }));
+  }
+  if (!sh.mergesDirty && sh.merges && sh.merges.length) {
+    const maxR = allRows(sh).length - 1, maxC = sheetCols(sh) - 1;
+    const ok = sh.merges.filter(m => m.s.r <= maxR && m.e.r <= maxR && m.s.c <= maxC && m.e.c <= maxC);
+    if (ok.length) ws['!merges'] = ok;
+  }
+  return ws;
+}
+function exportXlsx() {
+  try {
+    const wb = XLSX.utils.book_new();
+    S.sheets.forEach(sh => XLSX.utils.book_append_sheet(wb, buildSheet(sh), String(sh.name).slice(0, 31) || 'Sheet'));
+    XLSX.writeFile(wb, `${S.name || '表格'}-改.xlsx`);
+    S.dirty = false; closeModal(); render(); toast('已导出 Excel');
+  } catch (e) { console.error(e); toast('导出失败：' + e.message); }
+}
+function exportCsv() {
+  try {
+    const ws = XLSX.utils.aoa_to_sheet(allRows(cur()));
+    const csv = '\uFEFF' + XLSX.utils.sheet_to_csv(ws);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
